@@ -1,6 +1,6 @@
 import type { Question } from './quiz';
 
-// Only the three quiz questions cross routes. Reveal always starts hidden.
+// Only the four check questions cross routes. Reveal always starts hidden.
 // A delayed navigation may briefly retain the handoff, never the full phrase.
 let questions: Question[] | null = null;
 let expires = 0;

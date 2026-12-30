@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,22 +29,22 @@ export function SampleCard({ number }: { number?: string }) {
       ))}
       <View className="flex-row items-center gap-2">
         <CreditCard size={21} color="white" />
-        <Text className="flex-1 text-callout font-semibold text-white">Sample recovery card</Text>
+        <Text className="flex-1 text-callout font-semibold text-white">{msg("Sample recovery card")}</Text>
         <UsersRound size={23} color="white" />
       </View>
       <Text
         className="mt-8 font-heading text-display font-semibold text-white"
         style={{ letterSpacing: 2 }}
-        accessibilityLabel={number ? number.split('').join(' ') : 'Example only'}
+        accessibilityLabel={number ? number.split('').join(' ') : msg("Example only")}
       >
         {number ? format(number) : '••••  ••••'}
       </Text>
-      <Text className="text-footnote text-white">For practice only</Text>
+      <Text className="text-footnote text-white">{msg("For practice only")}</Text>
     </View>
   );
 }
 
-export function QR({ value, label = 'Practice QR code' }: { value: string; label?: string }) {
+export function QR({ value, label = msg("Practice QR code") }: { value: string; label?: string }) {
   const { side, path } = useMemo(() => {
     const grid = toQR(value);
     const side = Math.sqrt(grid.length);
@@ -95,11 +96,11 @@ export function PracticeScanner({ onScan }: { onScan: (raw: string) => void }) {
         <ScanLine size={30} className="text-bolt" />
         <Body>
           {failed
-            ? 'The camera couldn’t start. Close other camera apps and try again.'
-            : 'Allow camera access to read the other phone’s code. No photos are saved.'}
+            ? msg("The camera couldn’t start. Close other camera apps and try again.")
+            : msg("Allow camera access to read the other phone’s code. No photos are saved.")}
         </Body>
         <Button
-          label={failed ? 'Try again' : permission.canAskAgain ? 'Allow camera' : 'Open settings'}
+          label={failed ? msg("Try again") : permission.canAskAgain ? msg("Allow camera") : msg("Open settings")}
           onPress={() => {
             if (failed) setFailed(false);
             else if (permission.canAskAgain) void ask().catch(() => setFailed(true));

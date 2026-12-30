@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 // Ported from bsv-blockchain/expo-nfc-passport-reader example/faceCompare.ts (commit f5f3aea), MIT.
 import {
   classify,
@@ -96,13 +97,13 @@ export async function compareFaces(
 ): Promise<Comparison> {
   // Sequential rather than parallel: both hold decoded bitmaps and run inference, and
   // the phone has less memory headroom than the convenience is worth.
-  onStage('Aligning the passport portrait');
+  onStage(msg("Aligning the passport portrait"));
   const passport = await align('passport portrait', { base64: passportBase64 });
 
-  onStage('Aligning the live capture');
+  onStage(msg("Aligning the live capture"));
   const live = await align('live capture', { uri: liveUri });
 
-  onStage('Embedding both faces');
+  onStage(msg("Embedding both faces"));
   const passportFace = await embedBothWays(passport.rgb);
   const liveFace = await embedBothWays(live.rgb);
 

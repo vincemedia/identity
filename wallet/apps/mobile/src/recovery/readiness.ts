@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import type { BackupStatus } from '../platform/backupGate';
 
 const reviewInterval = 180 * 86400000;
@@ -22,12 +23,12 @@ export function nextStep(s: Snapshot) {
 }
 
 export const advice = {
-  finish: 'Finish restoring your ID',
-  saveWords: 'Save your 24 words',
-  incomplete: 'Check your missing records',
-  folder: 'Check your backup folder',
-  saveFile: 'Save an up-to-date identity file',
-  checkWords: 'Check your written words',
-  checkFile: 'Open your saved file again',
-  current: 'Your backup checks are up to date',
+  finish: msg("Finish restoring your ID"),
+  saveWords: msg("Save your 24 words"),
+  incomplete: msg("Check your missing records"),
+  folder: msg("Check your backup folder"),
+  saveFile: msg("Save an up-to-date identity file"),
+  checkWords: msg("Check your written words"),
+  checkFile: msg("Open your saved file again"),
+  current: msg("Your backup checks are up to date"),
 } as const;

@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
@@ -58,7 +59,7 @@ export function DeleteWalletSheet({ onClose }: { onClose: () => void }) {
       onClose();
       router.replace('/(onboarding)/welcome');
     } catch (e) {
-      if (incomplete) setError('We couldn’t finish deleting. Keep Assert installed and try again.');
+      if (incomplete) setError(msg("We couldn’t finish deleting. Keep Assert installed and try again."));
       else if (await deletionPending().catch(() => true)) setStep('incomplete');
       else setError(unlockMessage(e));
     } finally {
@@ -78,24 +79,22 @@ export function DeleteWalletSheet({ onClose }: { onClose: () => void }) {
           <Trash2 size={26} className="text-destructive" strokeWidth={1.8} />
         </View>
       )}
-      title={preparing ? 'Before you delete' : incomplete ? 'Deletion paused' : DELETE_COPY.title}
+      title={preparing ? msg("Before you delete") : incomplete ? msg("Deletion paused") : DELETE_COPY.title}
       body={preparing ? plan.message : incomplete
-        ? 'Some wallet data may still be on this phone. Keep Assert installed and try again to finish deleting it.'
+        ? msg("Some wallet data may still be on this phone. Keep Assert installed and try again to finish deleting it.")
         : DELETE_COPY.body}
     >
       <View className="gap-5">
         {preparing && backup !== null && helper !== null && (
           <View className={stacked ? 'gap-3' : 'flex-row gap-3'}>
-            <BackupCard icon={KeyRound} title={plan.words.label} detail="To open your wallet" stacked={stacked}
+            <BackupCard icon={KeyRound} title={plan.words.label} detail={msg("To open your wallet")} stacked={stacked}
               onPress={() => { close(); router.push(plan.words.route); }} />
-            <BackupCard icon={IdCard} title="Save ID file" detail="To restore your cards" stacked={stacked}
+            <BackupCard icon={IdCard} title={msg("Save ID file")} detail={msg("To restore your cards")} stacked={stacked}
               onPress={() => { close(); router.push('/identity-file'); }} />
           </View>
         )}
         {helper && !incomplete && (
-          <Text textBreakStrategy="balanced" className="text-center text-callout text-destructive">
-            This phone will stop helping others recover their wallets. Tell anyone you help first.
-          </Text>
+          <Text textBreakStrategy="balanced" className="text-center text-callout text-destructive">{msg("This phone will stop helping others recover their wallets. Tell anyone you help first.")}</Text>
         )}
         {plan.showRisk && (
           <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: acknowledged, disabled: busy }}
@@ -104,23 +103,21 @@ export function DeleteWalletSheet({ onClose }: { onClose: () => void }) {
             <View className={`size-6 items-center justify-center rounded-lg border-2 ${acknowledged ? 'border-bolt bg-bolt' : 'border-muted-foreground'}`}>
               {acknowledged && <Check size={16} className="text-white" strokeWidth={3} />}
             </View>
-            <Text textBreakStrategy="balanced" className="flex-1 text-center text-callout font-medium text-foreground">
-              I understand I could lose access for good without my 24 words.
-            </Text>
+            <Text textBreakStrategy="balanced" className="flex-1 text-center text-callout font-medium text-foreground">{msg("I understand I could lose access for good without my 24 words.")}</Text>
             <View className="size-6" />
           </Pressable>
         )}
         {error && <Text accessibilityRole="alert" className="text-center text-callout text-destructive">{error}</Text>}
         {preparing ? (
           <View className="gap-3">
-            <Button size="lg" label="Review deletion" disabled={backup === null || helper === null} onPress={() => setStep('review')} />
+            <Button size="lg" label={msg("Review deletion")} disabled={backup === null || helper === null} onPress={() => setStep('review')} />
             <TextButton tone="quiet" label={DELETE_COPY.keep} onPress={close} />
           </View>
         ) : (
           <View className="gap-3">
             {/* Keep the destructive action away from the previous Review button. */}
-            <Button size="lg" variant="secondary" disabled={busy} label={incomplete ? 'Close' : DELETE_COPY.keep} onPress={close} />
-            <Button size="lg" variant="destructive" label={incomplete ? 'Finish deleting' : DELETE_COPY.confirm}
+            <Button size="lg" variant="secondary" disabled={busy} label={incomplete ? msg("Close") : DELETE_COPY.keep} onPress={close} />
+            <Button size="lg" variant="destructive" label={incomplete ? msg("Finish deleting") : DELETE_COPY.confirm}
               disabled={!plan.canDelete} busy={busy} onPress={remove} />
           </View>
         )}

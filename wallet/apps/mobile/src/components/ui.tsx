@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, I18nManager, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View, useColorScheme, useWindowDimensions, type TextInputProps } from 'react-native';
@@ -70,7 +71,7 @@ export function BackButton({ onPress }: { onPress?: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Back"
+      accessibilityLabel={msg("Back")}
       hitSlop={8}
       onPress={onPress ?? (() => router.back())}
       className="size-9 items-center justify-center rounded-full bg-secondary/80"
@@ -260,32 +261,4 @@ export function Card({ children, dashed, row }: { children: ReactNode; dashed?: 
   const layout = row === true ? 'flex-row items-start gap-3' : 'gap-3';
   const surface = dashed === true ? 'border-dashed' : 'bg-card';
   return <View className={`${layout} rounded-2xl border border-border p-4 ${surface}`}>{children}</View>;
-}
-
-/** Numbered recovery words, with wider cells for compact screens and larger text. */
-export function PhraseGrid({ words }: { words: string[] }) {
-  const { width, fontScale } = useWindowDimensions();
-  const columns = width < 360 || fontScale > 1.15 ? 2 : 3;
-  return (
-    <View className="gap-2">
-      {Array.from({ length: Math.ceil(words.length / columns) }, (_, r) => (
-        <View key={r} className="flex-row gap-2">
-          {Array.from({ length: columns }, (_, c) => {
-            const i = r * columns + c;
-            return i < words.length ? (
-              <View key={c} className="flex-1 rounded-lg border border-border bg-card px-2.5 py-2">
-                {/* Wraps rather than truncates: a cut-off word written down is a lost wallet. */}
-                <Text textBreakStrategy="balanced" className="text-body text-foreground">
-                  <Text className="text-muted-foreground">{i + 1}. </Text>
-                  {words[i]}
-                </Text>
-              </View>
-            ) : (
-              <View key={c} className="flex-1" />
-            );
-          })}
-        </View>
-      ))}
-    </View>
-  );
 }

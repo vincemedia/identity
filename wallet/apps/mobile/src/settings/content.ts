@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 /**
  * Settings copy and small helpers, ported from the prototype's app/(app)/settings/page.tsx.
  * Its devices, sharing and passcode rows are left out (0.1 has none of them), and its footer
@@ -7,9 +8,9 @@
 export type Appearance = 'system' | 'light' | 'dark';
 
 export const APPEARANCES: readonly { value: Appearance; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: msg("System") },
+  { value: 'light', label: msg("Light") },
+  { value: 'dark', label: msg("Dark") },
 ];
 
 /** A stored appearance choice; anything unknown or missing follows the phone. */
@@ -24,22 +25,22 @@ export function maskKey(key: string): string {
 
 /** The footer under Delete everything: where the data is. */
 export function settingsFooter(): string {
-  return 'Your wallet key and certificates are on this phone. If a service verified your passport, your digital ID number is also part of a permanent public record. Keep your 24 words and encrypted identity file separate.';
+  return msg("Your wallet key and certificates are on this phone. If a service verified your passport, your digital ID number is also part of a permanent public record. Keep your 24 words and encrypted identity file separate.");
 }
 
 export const PHOTO_OFF_COPY = {
-  title: 'Turn off your passport photo?',
-  body: "The photo is removed from this phone now, with any face check result, your card shows your initials, and future scans won't read it.",
+  title: msg("Turn off your passport photo?"),
+  body: msg("The photo is removed from this phone now, with any face check result, your card shows your initials, and future scans won't read it."),
 } as const;
 
 export const PHOTO_ON_COPY = {
-  title: 'Passport photo on',
-  body: "Your photo is read from the chip with your next scan and kept on this phone for your card. It isn't sent anywhere.",
+  title: msg("Passport photo on"),
+  body: msg("Your photo is read from the chip with your next scan and kept on this phone for your card. It isn't sent anywhere."),
 } as const;
 
 export const DELETE_COPY = {
-  title: 'Delete from this phone?',
-  body: "This removes your wallet key, ID and certificates from this phone. Other phones, saved files and public records stay as they are.\n\nTo restore them, you’ll need your recovery phrase and a matching identity file. Anyone with your words can still use your key.",
-  confirm: 'Delete from this phone',
-  keep: 'Keep my wallet',
+  title: msg("Delete from this phone?"),
+  body: msg("This removes your wallet key, ID and certificates from this phone. Other phones, saved files and public records stay as they are.\n\nTo restore them, you’ll need your recovery phrase and a matching identity file. Anyone with your words can still use your key."),
+  confirm: msg("Delete from this phone"),
+  keep: msg("Keep my wallet"),
 } as const;

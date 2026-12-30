@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import type { ReactNode } from 'react';
 import { router } from 'expo-router';
 import { Pressable, useWindowDimensions, View } from 'react-native';
@@ -84,7 +85,7 @@ function CloseButton() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Close"
+      accessibilityLabel={msg("Close")}
       onPress={() => router.back()}
       hitSlop={8}
       className="size-9 items-center justify-center rounded-full bg-secondary/80"

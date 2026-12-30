@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import type { WalletInterface } from '@bsv/sdk';
 import { CertifierUnreachable, verifyFailureMessage, type VerifyResult } from 'identity-core';
 import {
@@ -58,40 +59,40 @@ export async function verifyStep(
   return { ok: true };
 }
 
-export const NO_FUNDS = 'The verification service hasn’t covered the full setup cost. Try again later or contact the service.';
-const DID_RETRY = "We couldn’t finish setting up your digital ID. Try again on this phone.";
+export const NO_FUNDS = msg("The verification service hasn’t covered the full setup cost. Try again later or contact the service.");
+const DID_RETRY = msg("We couldn’t finish setting up your digital ID. Try again on this phone.");
 
 /** DID screen error. Retry a delayed receipt without switching to personal funds. */
 export async function didFailure(e: unknown, sponsored: boolean | null): Promise<{ title: string; retry: boolean }> {
   if (e instanceof Error && e.name === 'DidHistoryPending') {
-    return { title: 'We can’t confirm the earlier digital ID request. Keep this phone, check the original wallet or contact your issuer before creating another ID.', retry: false };
+    return { title: msg("We can’t confirm the earlier digital ID request. Keep this phone, check the original wallet or contact your issuer before creating another ID."), retry: false };
   }
   if (e instanceof Error && e.name === 'DidSendPending') {
-    return { title: 'We’re waiting for confirmation. Try again to send the same request.', retry: true };
+    return { title: msg("We’re waiting for confirmation. Try again to send the same request."), retry: true };
   }
   if (e instanceof Error && e.name === 'SetupNotCovered') return { title: NO_FUNDS, retry: false };
   if (isInsufficientFunds(e) && sponsored === true) return { title: NO_FUNDS, retry: true };
   if (isInsufficientFunds(e) && sponsored === false) {
     try { return { title: NO_FUNDS, retry: await hasPendingSponsorPayment() }; }
-    catch { return { title: 'We couldn’t check the setup cost. Keep Assert installed and try again.', retry: true }; }
+    catch { return { title: msg("We couldn’t check the setup cost. Keep Assert installed and try again."), retry: true }; }
   }
   return { title: DID_RETRY, retry: true };
 }
 
-export const CERT_CONNECTION = "We couldn't get your certificate. Check your connection and try again.";
+export const CERT_CONNECTION = msg("We couldn't get your certificate. Check your connection and try again.");
 /**
  * The certifier refused to sign (422 `not-verified` or `claims-mismatch`). wallet-toolbox
  * 2.18's acquireCertificate drops the response body and throws this one message for both,
  * so the two cannot be told apart here.
  */
-export const CERT_REFUSED = "The service couldn’t issue your certificate. Send your passport details again to retry.";
+export const CERT_REFUSED = msg("The service couldn’t issue your certificate. Send your passport details again to retry.");
 
 function certificateFailure(e: unknown): string {
   if (e instanceof Error && e.name === 'CertificatePending') {
-    return 'We couldn’t confirm the original certificate request. Keep this phone. Retry on the original device or contact the issuer before requesting another certificate.';
+    return msg("We couldn’t confirm the original certificate request. Keep this phone. Retry on the original device or contact the issuer before requesting another certificate.");
   }
-  const msg = e instanceof Error ? e.message : '';
-  return /No certificate received from certifier/i.test(msg) ? CERT_REFUSED : CERT_CONNECTION;
+  const messageText = e instanceof Error ? e.message : '';
+  return /No certificate received from certifier/i.test(messageText) ? CERT_REFUSED : CERT_CONNECTION;
 }
 
 /**
@@ -119,7 +120,7 @@ export async function certificateStep(
       if (!v.ok) return { ok: false, title: verifyFailureMessage(v.reason).title };
     } catch (e) {
       if (e instanceof Error && (e.name === 'SponsorStoragePending' || e.name === 'SponsorSaveFailed' || (e.name === 'SponsorPending' && !('verifiedPending' in e)))) {
-        return { ok: false, title: 'We couldn’t confirm the setup details. Keep Assert installed and try again on this phone.' };
+        return { ok: false, title: msg("We couldn’t confirm the setup details. Keep Assert installed and try again on this phone.") };
       }
       if (!verified) {
         return { ok: false, title: e instanceof CertifierUnreachable ? verifyFailureMessage('unreachable').title : CERT_CONNECTION };

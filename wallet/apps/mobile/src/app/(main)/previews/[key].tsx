@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/format';
 import { Redirect, Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { PreviewBadge } from '@/components/PreviewBadge';
@@ -14,7 +15,7 @@ export default function PreviewScreen() {
     <Screen back toolbar={preview && <PreviewBadge />} title={preview?.title} body={preview?.summary}>
       <Stack.Screen options={{ headerShown: false }} />
       {preview === undefined ? (
-        <Body>This preview does not exist.</Body>
+        <Body>{msg("This preview does not exist.")}</Body>
       ) : (
         <>
           {/* importantForAccessibility keeps the sketch out of the way; it is illustration, not UI. */}

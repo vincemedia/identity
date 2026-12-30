@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Group } from '@/components/Group';
@@ -30,27 +31,27 @@ export default function StartOver() {
   return (
     <RecoveryPage
       guide art={<Illustration scene="verified" compact />}
-      title="Starting fresh"
-      body="Only your 24 words or a working phone can bring back your wallet. A new wallet won’t turn off the old key."
-      info={{ title: 'What should I save?', body: 'Keep any phone that still opens your wallet. Write your new words on paper and keep them away from your phone. In Settings, open Recovery to check all 24. Practice contacts can’t bring back either wallet.' }}
-      primary={{ label: 'Start a new wallet', onPress: () => setConfirm(true) }}
-      secondary={{ label: 'Try another way', onPress: () => router.back() }}
+      title={msg("Starting fresh")}
+      body={msg("Only your 24 words or a working phone can bring back your wallet. A new wallet won’t turn off the old key.")}
+      info={{ title: msg("What should I save?"), body: msg("Keep any phone that still opens your wallet. Write your new words on paper and keep them away from your phone. In Settings, open Recovery to check all 24. Practice contacts can’t bring back either wallet.") }}
+      primary={{ label: msg("Start a new wallet"), onPress: () => setConfirm(true) }}
+      secondary={{ label: msg("Try another way"), onPress: () => router.back() }}
     >
       <Group>
-        <Choice icon={IdCard} title="How to replace an ID" onPress={() => router.push('/(onboarding)/replacement-help')} />
-        <Choice icon={ShieldAlert} title="My phone was stolen" onPress={() => router.push('/(onboarding)/stolen')} />
+        <Choice icon={IdCard} title={msg("How to replace an ID")} onPress={() => router.push('/(onboarding)/replacement-help')} />
+        <Choice icon={ShieldAlert} title={msg("My phone was stolen")} onPress={() => router.push('/(onboarding)/stolen')} />
       </Group>
       <Sheet
         open={confirm}
         onClose={() => !checking && setConfirm(false)}
-        title="Create a separate wallet?"
-        body="Your old ID and cards won’t move to this wallet. If you used Assert to sign in to an app or website, you could lose access for good."
+        title={msg("Create a separate wallet?")}
+        body={msg("Your old ID and cards won’t move to this wallet. If you used Assert to sign in to an app or website, you could lose access for good.")}
       >
         {error && (
-          <Body tone="error">We can’t confirm this phone is empty. Check for an existing wallet before starting over.</Body>
+          <Body tone="error">{msg("We can’t confirm this phone is empty. Check for an existing wallet before starting over.")}</Body>
         )}
-        <Button size="lg" label="Create new wallet" busy={checking} onPress={() => void create()} />
-        <TextButton tone="quiet" disabled={checking} label="Cancel" onPress={() => setConfirm(false)} />
+        <Button size="lg" label={msg("Create new wallet")} busy={checking} onPress={() => void create()} />
+        <TextButton tone="quiet" disabled={checking} label={msg("Cancel")} onPress={() => setConfirm(false)} />
       </Sheet>
     </RecoveryPage>
   );

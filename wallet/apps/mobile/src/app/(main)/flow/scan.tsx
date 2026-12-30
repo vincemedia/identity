@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/format';
 import Animated, { useReducedMotion, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -56,7 +57,7 @@ export default function Scan() {
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
   const [pictureSize, setPictureSize] = useState<string | undefined>();
-  const [message, setMessage] = useState('Fit the whole photo page in the frame');
+  const [message, setMessage] = useState(msg("Fit the whole photo page in the frame"));
   // The intro comes first each time: what to have ready, before the camera opens.
   const [started, setStarted] = useState(false);
   const [torch, setTorch] = useState(false);
@@ -105,19 +106,19 @@ export default function Scan() {
               setFlow({ bacKey: mrz.bacKey, read: null, sponsored: null, did: null });
               // A beat on the green frame, so the lock is seen and felt before the next step.
               setLocked(true);
-              setMessage('Got it');
+              setMessage(msg("Got it"));
               void haptic.success();
               advance = setTimeout(() => router.replace('/flow/chip'), 550);
               return;
             }
             setMessage(
               mrz === null
-                ? 'Looking for the code lines at the bottom'
-                : 'Hold still and avoid glare'
+                ? msg("Looking for the code lines at the bottom")
+                : msg("Hold still and avoid glare")
             );
           }
         } catch {
-          if (!cancelled) setMessage('The camera had a problem. Hold still, it will try again.');
+          if (!cancelled) setMessage(msg("The camera had a problem. Hold still, it will try again."));
         } finally {
           discard(uri);
         }
@@ -140,14 +141,14 @@ export default function Scan() {
         icon={ScanLine}
         art={<Illustration scene="read" compact />}
         progress={<FlowSteps current={0} />}
-        title={denied ? 'Allow camera access' : 'Scan your passport'}
+        title={denied ? msg("Allow camera access") : msg("Scan your passport")}
         body={denied
-          ? blocked ? 'In your phone settings, allow Assert to use the camera. You can also type the details yourself.'
-            : 'Assert needs the camera to read the two lines below your photo. You can type the details instead.'
-          : 'Open the photo page. Fit the whole page in the frame and keep the two lines at the bottom clear.'}
-        info={{ title: 'Tips for scanning', body: 'Use a passport with a chip. Lay it flat in good light, about 20 cm from the camera. Tilt it slightly to avoid glare.\n\nAfter the scan, you’ll hold your phone against the passport to read the chip.' }}
+          ? blocked ? msg("In your phone settings, allow Assert to use the camera. You can also type the details yourself.")
+            : msg("Assert needs the camera to read the two lines below your photo. You can type the details instead.")
+          : msg("Open the photo page. Fit the whole page in the frame and keep the two lines at the bottom clear.")}
+        info={{ title: msg("Tips for scanning"), body: msg("Use a passport with a chip. Lay it flat in good light, about 20 cm from the camera. Tilt it slightly to avoid glare.\n\nAfter the scan, you’ll hold your phone against the passport to read the chip.") }}
         primary={{
-          label: blocked ? 'Open settings' : denied ? 'Allow camera' : 'Start scanning',
+          label: blocked ? msg("Open settings") : denied ? msg("Allow camera") : msg("Start scanning"),
           onPress: async () => {
             setCameraError(false);
             if (permission.granted) return setStarted(true);
@@ -158,10 +159,10 @@ export default function Scan() {
             } catch { setCameraError(true); }
           },
         }}
-        secondary={{ label: 'Enter details manually', onPress: () => router.replace('/flow/manual-entry') }}
+        secondary={{ label: msg("Enter details manually"), onPress: () => router.replace('/flow/manual-entry') }}
       >
-        <Text className="text-center text-footnote text-muted-foreground">Scan images stay on this phone and are deleted after reading.</Text>
-        {cameraError && <Body tone="error">Check camera access in your phone settings or enter the details manually.</Body>}
+        <Text className="text-center text-footnote text-muted-foreground">{msg("Scan images stay on this phone and are deleted after reading.")}</Text>
+        {cameraError && <Body tone="error">{msg("Check camera access in your phone settings or enter the details manually.")}</Body>}
       </OnboardingStep>
     );
   }
@@ -176,14 +177,14 @@ export default function Scan() {
           <View className="gap-1 px-4 pb-4 pt-3">
             {struggling && !locked && (
               <Pressable accessibilityRole="button" onPress={() => setHelpOpen(true)} className="h-11 items-center justify-center self-center rounded-full bg-white/15 px-5">
-                <Text textBreakStrategy="balanced" className="text-callout font-semibold text-white">Having trouble?</Text>
+                <Text textBreakStrategy="balanced" className="text-callout font-semibold text-white">{msg("Having trouble?")}</Text>
               </Pressable>
             )}
             <Pressable accessibilityRole="button" onPress={() => router.replace('/flow/manual-entry')} className="h-11 items-center justify-center self-center px-4">
-              <Text textBreakStrategy="balanced" className="text-callout font-medium text-white/80">Enter details manually</Text>
+              <Text textBreakStrategy="balanced" className="text-callout font-medium text-white/80">{msg("Enter details manually")}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={exitFlow} className="h-11 items-center justify-center self-center px-4">
-              <Text textBreakStrategy="balanced" className="text-callout font-medium text-white/60">Cancel</Text>
+              <Text textBreakStrategy="balanced" className="text-callout font-medium text-white/60">{msg("Cancel")}</Text>
             </Pressable>
           </View>
         }
@@ -239,13 +240,13 @@ export default function Scan() {
           <View pointerEvents="none" style={{ position: 'absolute', top: 16, left: 16, right: 16, alignItems: 'center' }}>
             <View accessibilityLiveRegion="polite" className="rounded-full bg-black/60 px-4 py-2">
               <Text textBreakStrategy="balanced" maxFontSizeMultiplier={1.4} className="text-center text-body font-semibold text-white">
-                {ready ? message : 'Starting camera…'}
+                {ready ? message : msg("Starting camera…")}
               </Text>
             </View>
           </View>
           <Pressable
             accessibilityRole="switch"
-            accessibilityLabel="Torch"
+            accessibilityLabel={msg("Torch")}
             accessibilityState={{ checked: torch }}
             onPress={() => {
               void haptic.select();
@@ -261,11 +262,11 @@ export default function Scan() {
       <Sheet
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
-        title="Tips for scanning"
-        body="Lay the passport flat in good light, open at the photo page, about 20 cm from the phone. Tilt it a little if the light reflects off the page, and keep your fingers off the two code lines. The torch can help in a dark room, but can also cause glare."
+        title={msg("Tips for scanning")}
+        body={msg("Lay the passport flat in good light, open at the photo page, about 20 cm from the phone. Tilt it a little if the light reflects off the page, and keep your fingers off the two code lines. The torch can help in a dark room, but can also cause glare.")}
       >
-        <Button size="lg" label="Keep scanning" onPress={() => setHelpOpen(false)} />
-        <TextButton tone="quiet" label="Enter details manually" onPress={() => router.replace('/flow/manual-entry')} />
+        <Button size="lg" label={msg("Keep scanning")} onPress={() => setHelpOpen(false)} />
+        <TextButton tone="quiet" label={msg("Enter details manually")} onPress={() => router.replace('/flow/manual-entry')} />
       </Sheet>
     </View>
   );

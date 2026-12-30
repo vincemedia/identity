@@ -1,18 +1,21 @@
+import { msg } from '../../../i18n/format';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { I18nManager, Pressable, Text, View } from 'react-native';
+import { Easing, I18nManager, Pressable, Text, View } from 'react-native';
 import Animated, { cubicBezier } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Settings, ShieldCheck } from '@/components/icons';
 import { usePalette, useStill } from '@/components/welcome/motion';
 import { haptic } from '@/platform/haptics';
+import { SelectedTab } from '@/components/TabPage';
+import { glideCurve, tabTiming } from '@/components/tabMotion';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 const TABS: Record<string, { label: string; icon: typeof ShieldCheck }> = {
-  index: { label: 'Identity', icon: ShieldCheck },
-  settings: { label: 'Settings', icon: Settings },
+  index: { label: msg("Identity"), icon: ShieldCheck },
+  settings: { label: msg("Settings"), icon: Settings },
 };
 
 /**
@@ -22,10 +25,35 @@ const TABS: Record<string, { label: string; icon: typeof ShieldCheck }> = {
  * under them.
  */
 export default function TabsLayout() {
-  return <Tabs screenOptions={{ headerShown: false }} tabBar={(p) => <TabBar {...p} />} />;
+  const still = useStill();
+  return (
+    <View className="flex-1 bg-background">
+      <Tabs
+        layout={({ state, children }) => (
+          <SelectedTab.Provider value={state.routes[state.index].name}>{children}</SelectedTab.Provider>
+        )}
+        screenOptions={{
+          headerShown: false,
+          lazy: false,
+          animation: still ? 'none' : 'fade',
+          transitionSpec: still ? undefined : {
+            animation: 'timing', config: { duration: tabTiming.body, easing: Easing.bezier(...glideCurve) },
+          },
+          // Keep the outgoing tab attached for the crossfade. The glide reaches
+          // 91% at about 140ms, when the outgoing content should be invisible.
+          sceneStyleInterpolator: ({ current }) => ({
+            sceneStyle: { opacity: current.progress.interpolate({
+              inputRange: [-0.91, 0, 0.91], outputRange: [0, 1, 0], extrapolate: 'clamp',
+            }) },
+          }),
+        }}
+        tabBar={props => <TabBar {...props} />}
+      />
+    </View>
+  );
 }
 
-const glide = cubicBezier(0.22, 0.75, 0.22, 1);
+const glide = cubicBezier(...glideCurve);
 
 // One glow travels with the selection. Its own width is exactly one tab,
 // so percentage translations stay aligned on rotation and on tablets.
@@ -46,7 +74,7 @@ function TabGlow({ index, count }: { index: number; count: number }) {
         width: `${100 / count}%`,
         transform: [{ translateX: `${index * (I18nManager.isRTL ? -100 : 100)}%` }],
         transitionProperty: still ? 'none' : 'transform',
-        transitionDuration: 300,
+        transitionDuration: tabTiming.body,
         transitionTimingFunction: glide,
       }}
     >
@@ -80,6 +108,7 @@ function TabGlow({ index, count }: { index: number; count: number }) {
 
 function TabBar({ state, navigation }: TabBarProps) {
   const { bottom } = useSafeAreaInsets();
+  const still = useStill();
   const routes = state.routes.filter(route => TABS[route.name] !== undefined);
   const selected = routes.indexOf(state.routes[state.index]);
   return (
@@ -106,7 +135,12 @@ function TabBar({ state, navigation }: TabBarProps) {
               }}
               className="min-h-[68px] flex-1 items-center justify-center gap-1.5 pb-2 pt-3"
             >
-              <Icon className={active ? 'text-bolt' : 'text-muted-foreground'} size={23} strokeWidth={active ? 2.3 : 1.8} />
+              <Animated.View style={still ? undefined : {
+                transform: [{ scale: active ? 1 : 0.96 }],
+                transitionProperty: 'transform', transitionDuration: tabTiming.icon, transitionTimingFunction: glide,
+              }}>
+                <Icon className={active ? 'text-bolt' : 'text-muted-foreground'} size={23} strokeWidth={active ? 2.3 : 1.8} />
+              </Animated.View>
               {/* Capped: past this the labels collide and the bar grows over the content. */}
               <Text maxFontSizeMultiplier={1.3} className={active ? 'text-caption font-semibold text-foreground' : 'text-caption font-medium text-muted-foreground'}>
                 {tab.label}

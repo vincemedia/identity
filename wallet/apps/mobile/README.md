@@ -42,7 +42,19 @@ The age example uses fictional answers and makes no presentation request. With t
 
 The last 20 decisions saved in this wallet include the time, outcome and first eight characters of the live request ID. Clearing local history does not retract a result. An interrupted or unacknowledged operation may have reached the service even if no receipt was saved.
 
-The backup flow is `src/app/(main)/backup/`, presented as a modal: what to have ready, the words six at a time behind press-and-hold (grey bars until then, a fresh device check first), then three questions, each the right word and two BIP-39 decoys (`src/backup/quiz.ts`). The words are held in memory for the flow only and dropped when it closes. `useBackedUp()` and `useBackupStatus()` in `src/platform/backupGate.ts` keep home and Settings current.
+In **Save your 24 words**, users can export a blank, printable PDF. The shared viewer shows six words at a time after a hold or explicit confirmation and a device check. Pausing hides the words and keeps only the page and check positions for this session. The quick check picks one word from each group. A wrong answer lets the user review that group, then retries the same positions. A separate check verifies all 24.
+
+## English and localization
+
+English is the only enabled locale. Put visible copy, accessibility labels and device prompts in `msg` calls from `src/i18n/format.ts`. Use a complete English sentence with named placeholders. Only static source strings become catalog keys. Pass dates through `displayDate` for timestamps and `localDay` for document dates. Use `quantity` for counts. Keep user data, QR payloads, wallet keys, recovery words, persistent identifiers, file formats and route names unchanged.
+
+Run `pnpm i18n:extract` in this directory to check placeholders and literal JSX. Pass an output path to generate a JSON index of English messages and source files for translation. The tool reads source files only. Native permission copy lives in `src/i18n/native.en.json`. The English printable PDF is a separate asset. Future locales need a reviewed catalog in the locale registry, native permission strings, a matching blank card and a layout review including long labels, plural categories and writing direction.
+
+## Reminders and phone transfer
+
+The wallet uses local device notifications with explicit opt-in under **Settings → Card reminders**. No push token or notification server is needed. The next 48 distinct reminder dates are scheduled on this phone. Opening Home refreshes the schedule from readable cards. Changing devices or key storage requires a fresh opt-in. The OS may delay or block alerts.
+
+**Move to a new phone** offers the operating system share sheet for a fresh encrypted identity file. Choose only a destination you trust. This feature uses Expo Sharing and Expo Notifications. Rebuild the native app after adding these modules. See [the recovery guide](../../docs/recovery-implementation.md) for what transfers.
 
 ## Tabs and Settings
 

@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 /**
  * Which certifier issues passport certificates, for the testing and dev phase. A tester can set
  * their own (Settings > Testing > Certifier), so a showcase can run against a certifier they host
@@ -10,17 +11,17 @@ const NONE = 'none';
 
 /** Why this URL can't be the certifier, or null when it can. The rule @bsv/sdk applies at issuance. */
 export function certifierUrlProblem(url: string): string | null {
-  if (url === '') return 'Enter the certifier address.';
-  if (url !== url.trim()) return 'Remove the spaces around the address.';
+  if (url === '') return msg("Enter the certifier address.");
+  if (url !== url.trim()) return msg("Remove the spaces around the address.");
   let u: URL;
   try {
     u = new URL(url);
   } catch {
-    return 'Enter the full address, starting with https://';
+    return msg("Enter the full address, starting with https://");
   }
-  if (u.protocol !== 'https:') return 'The address must use https.';
+  if (u.protocol !== 'https:') return msg("The address must use https.");
   if (u.username !== '' || u.password !== '' || u.search !== '' || u.hash !== '') {
-    return 'The address cannot have a user name, password, query or #fragment.';
+    return msg("The address cannot have a user name, password, query or #fragment.");
   }
   const host = u.hostname.toLowerCase();
   const labels = host.split('.');
@@ -32,7 +33,7 @@ export function certifierUrlProblem(url: string): string | null {
     labels.length < 2 ||
     labels.some((l) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l))
   ) {
-    return 'Certificates can only come from a public hostname (no localhost or IP address). Put the certifier behind an HTTPS tunnel.';
+    return msg("Certificates can only come from a public hostname (no localhost or IP address). Put the certifier behind an HTTPS tunnel.");
   }
   return null;
 }
@@ -66,5 +67,5 @@ export function serializeCertifier(c: Certifier | null): string {
 
 /** Short text for Settings. */
 export function certifierLabel(c: Certifier | null): string {
-  return c === null ? 'None' : new URL(c.url).host;
+  return c === null ? msg("None") : new URL(c.url).host;
 }

@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { pilotEnabled } from '@/config';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -32,42 +33,42 @@ export default function Recover() {
     }, [attempt])
   );
   return (
-    <RecoveryPage title="Get back into Assert" info={backupInfo}
-      body={present ? 'There’s a wallet here. You can check your words without changing it.' : 'What do you still have?'}>
-      <Group title="Urgent help">
-        <Choice icon={KeyRound} title="Someone may have my words" onPress={() => router.push('/(onboarding)/exposed')} />
-        <Choice icon={ShieldAlert} title="My phone was lost or stolen" onPress={() => router.push('/(onboarding)/stolen')} />
+    <RecoveryPage title={msg("Get back into Assert")} info={backupInfo}
+      body={present ? msg("There’s a wallet here. You can check your words without changing it.") : msg("What do you still have?")}>
+      <Group title={msg("Urgent help")}>
+        <Choice icon={KeyRound} title={msg("Someone may have my words")} onPress={() => router.push('/(onboarding)/exposed')} />
+        <Choice icon={ShieldAlert} title={msg("My phone was lost or stolen")} onPress={() => router.push('/(onboarding)/stolen')} />
       </Group>
-      <Group title="Open my wallet">
+      <Group title={msg("Open my wallet")}>
         <Choice
           icon={Smartphone}
-          title="My old phone"
+          title={msg("My old phone")}
           onPress={() => router.push('/(onboarding)/old-phone')}
         />
         <Choice
           icon={KeyRound}
-          title="My 24 words"
+          title={msg("My 24 words")}
           onPress={() => router.push('/(onboarding)/restore')}
         />
-        <Choice icon={IdCard} title="My identity file and 24 words" onPress={() => router.push('/(onboarding)/restore-file')} />
-        <Choice icon={LifeBuoy} title="I can’t unlock my wallet" onPress={() => router.push('/(onboarding)/unlock-help')} />
-        {failed && <Choice icon={ShieldAlert} title="Retry wallet check" detail="We couldn’t verify this phone. Keep Assert installed." onPress={() => setAttempt(n => n + 1)} />}
+        <Choice icon={IdCard} title={msg("My identity file and 24 words")} onPress={() => router.push('/(onboarding)/restore-file')} />
+        <Choice icon={LifeBuoy} title={msg("I can’t unlock my wallet")} onPress={() => router.push('/(onboarding)/unlock-help')} />
+        {failed && <Choice icon={ShieldAlert} title={msg("Retry wallet check")} detail={msg("We couldn’t verify this phone. Keep Assert installed.")} onPress={() => setAttempt(n => n + 1)} />}
         {present === false && (
           <Choice
             icon={LifeBuoy}
-            title="I’ve lost everything"
+            title={msg("I’ve lost everything")}
             onPress={() => router.push('/(onboarding)/start-over')}
           />
         )}
       </Group>
       {pilotEnabled() && <Group>
-        <Choice icon={UsersRound} title="Test wallet recovery" detail="Pilot · Test wallets only" onPress={() => router.push('/(onboarding)/assisted-pilot')} />
+        <Choice icon={UsersRound} title={msg("Test wallet recovery")} detail={msg("Pilot · Test wallets only")} onPress={() => router.push('/(onboarding)/assisted-pilot')} />
       </Group>}
-      <Group title="Practice only" footer="Practice contacts can’t open your wallet.">
-        <Choice icon={UsersRound} title="Try recovery contacts" onPress={() => router.push('/(onboarding)/contacts')} />
+      <Group title={msg("Practice only")} footer={msg("Practice contacts can’t open your wallet.")}>
+        <Choice icon={UsersRound} title={msg("Try recovery contacts")} onPress={() => router.push('/(onboarding)/contacts')} />
         <Choice
           icon={HandHeart}
-          title="Help someone"
+          title={msg("Help someone")}
           onPress={() => router.push({ pathname: '/(onboarding)/contacts', params: { mode: 'help' } })}
         />
       </Group>

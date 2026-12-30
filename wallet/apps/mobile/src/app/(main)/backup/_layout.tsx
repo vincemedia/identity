@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
-import { useEffect } from 'react';
+import { ReviewContext, createBookmark } from '@/backup/review';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { dropWords } from '@/backup/session';
 
@@ -8,11 +9,16 @@ import { dropWords } from '@/backup/session';
 // quiz handoff is dropped when the flow closes. The (main) layout's PrivacyCover
 // treats every screen here as sensitive (flow/privacyCover.ts: 'backup').
 export default function BackupLayout() {
+  const [review] = useState(createBookmark);
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => {
       if (state === 'background') dropWords();
     });
     return () => { sub.remove(); dropWords(); };
   }, []);
-  return <Stack screenOptions={{ headerShown: false, gestureEnabled: false }} />;
+  return (
+    <ReviewContext.Provider value={review}>
+      <Stack screenOptions={{ headerShown: false, gestureEnabled: false }} />
+    </ReviewContext.Provider>
+  );
 }

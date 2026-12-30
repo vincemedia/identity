@@ -1,7 +1,8 @@
+import { msg } from '../../i18n/format';
 import { Text, View } from 'react-native';
 import { Check } from '../icons';
 
-const STEPS = ['Scan', 'Chip', 'Card'] as const;
+const STEPS = [msg("Scan"), msg("Chip"), msg("Card")] as const;
 
 /**
  * Where the passport flow is: scan the photo page, read the chip, get the certificate. Three
@@ -9,7 +10,7 @@ const STEPS = ['Scan', 'Chip', 'Card'] as const;
  */
 export function FlowSteps({ current }: { current: 0 | 1 | 2 }) {
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={`Step ${current + 1} of ${STEPS.length}: ${STEPS[current]}`} className="flex-row items-center gap-2">
+    <View accessibilityRole="progressbar" accessibilityLabel={msg("Step {value1} of {value2}: {value3}", { value1: String(current + 1), value2: String(STEPS.length), value3: String(STEPS[current]) })} className="flex-row items-center gap-2">
       {STEPS.map((label, i) => {
         const done = i < current;
         const active = i === current;

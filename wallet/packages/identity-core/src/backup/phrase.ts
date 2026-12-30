@@ -33,18 +33,7 @@ export function phraseToRootKey(phrase: string): string {
   return Utils.toHex(entropy)
 }
 
-/**
- * Three distinct word positions (0..23, ascending) for the backup check.
- * Partial Fisher-Yates, so it terminates whatever `rand` returns.
- */
-export function pickConfirmationIndices(rand: () => number): [number, number, number] {
-  const pool = Array.from({ length: WORDS }, (_, i) => i)
-  for (let i = 0; i < 3; i++) {
-    const j = i + Math.min(WORDS - 1 - i, Math.floor(rand() * (WORDS - i)))
-    const tmp = pool[i] as number
-    pool[i] = pool[j] as number
-    pool[j] = tmp
-  }
-  const [a, b, c] = pool.slice(0, 3).sort((x, y) => x - y) as [number, number, number]
-  return [a, b, c]
+/** One position per page, in writing order. */
+export function pickConfirmationIndices(rand: () => number): number[] {
+  return Array.from({ length: 4 }, (_, page) => page * 6 + Math.min(5, Math.floor(rand() * 6)))
 }

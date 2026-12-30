@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { COLUMN_MAX, column } from './layout';
@@ -22,6 +22,7 @@ export function Page({
   contentContainerClassName,
   contentContainerStyle,
   scroll = true,
+  scrollRef,
   dark = false,
   max = COLUMN_MAX,
 }: {
@@ -38,6 +39,7 @@ export function Page({
   contentContainerStyle?: StyleProp<ViewStyle>;
   /** false: no scroll view, the children fill the space between header and footer. */
   scroll?: boolean;
+  scrollRef?: Ref<ScrollView>;
   /** A black page whatever the theme (the camera), safe areas included. */
   dark?: boolean;
   /**
@@ -54,6 +56,7 @@ export function Page({
         {header !== undefined && <View style={col}>{header}</View>}
         {scroll ? (
           <ScrollView
+            ref={scrollRef}
             className="flex-1 bg-background"
             overScrollMode="always"
             alwaysBounceVertical

@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/format';
 import { Stack, router, useFocusEffect } from 'expo-router';
 import { setupStatus, verifyPassport } from 'identity-core';
 import { useCallback, useRef, useState } from 'react';
@@ -77,9 +78,9 @@ export default function Verifying() {
   }, [read, service, attempt, retries]));
 
   if (!read || !service) return (
-    <OnboardingStep back={false} icon={ShieldCheck} title="Scan your passport first"
-      body="Choose a verification service and check the details before you send them."
-      primary={{ label: 'Back to Identity', onPress: exitFlow }} />
+    <OnboardingStep back={false} icon={ShieldCheck} title={msg("Scan your passport first")}
+      body={msg("Choose a verification service and check the details before you send them.")}
+      primary={{ label: msg("Back to Identity"), onPress: exitFlow }} />
   );
 
   const canCheck = failure?.kind !== 'missing' && !!(ticket || paymentKey);
@@ -91,24 +92,24 @@ export default function Verifying() {
   const existing = failure?.kind === 'existing' ? failure.did : null;
   const pending = failure?.kind === 'pending';
   const interrupted = failure?.kind === 'interrupted';
-  const copy = failure?.kind === 'failed' ? { title: 'Passport check paused', body: failure.title }
+  const copy = failure?.kind === 'failed' ? { title: msg("Passport check paused"), body: failure.title }
     : pending && !ticket ? setupCopy.manual
     : pending && retries >= retryDelays.length ? setupCopy.delayed
     : setupCopy[failure?.kind ?? (canCheck ? 'rechecking' : 'checking')];
   const primary = !failure ? undefined
-    : existing ? { label: 'Use my existing ID', onPress: () => {
+    : existing ? { label: msg("Use my existing ID"), onPress: () => {
       if (getFlow().read !== read) return;
       setFlow({ sponsored: false, did: existing });
       router.replace('/flow/certificate');
     } }
     : failure.kind === 'history' || failure.kind === 'unavailable' || (failure.kind === 'failed' && failure.retry === 'none')
-      ? { label: 'Back to Identity', onPress: exitFlow }
+      ? { label: msg("Back to Identity"), onPress: exitFlow }
     : failure.kind === 'failed' && failure.retry === 'chip'
-      ? { label: 'Read the chip again', onPress: () => {
+      ? { label: msg("Read the chip again"), onPress: () => {
           router.replace('/flow/chip');
           setFlow({ read: null });
         } }
-    : { label: canCheck ? 'Check again' : 'Send details again', onPress: retry };
+    : { label: canCheck ? msg("Check again") : msg("Send details again"), onPress: retry };
 
   return (
     <>
@@ -119,7 +120,7 @@ export default function Verifying() {
         info={pending && ticket ? delayInfo : costInfo}
         primary={primary}
         secondary={primary?.onPress === exitFlow ? undefined : {
-          label: pending || interrupted ? 'Come back later' : 'Cancel', onPress: exitFlow,
+          label: pending || interrupted ? msg("Come back later") : msg("Cancel"), onPress: exitFlow,
         }}
       />
     </>

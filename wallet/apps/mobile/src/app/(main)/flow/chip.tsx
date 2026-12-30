@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/format';
 import {
   NfcPassportReaderErrorCode,
   addNfcStateChangedListener,
@@ -43,8 +44,8 @@ import { readerToCore } from '@/platform/readerErrorCode.check';
 /** What Continue does with the read. `host` names the certifier set in Settings. */
 function disclosure(issuer: IssuerMode, host: string | null): string {
   return issuer === 'certifier'
-    ? `We’ll send the code lines on your passport, including your name, passport number and date of birth, plus the chip’s signed data to ${host ?? 'the address set in Settings'}.`
-    : 'Your wallet signs and encrypts the certificate here. Your passport details stay on this phone.';
+    ? msg("We’ll send the code lines on your passport, including your name, passport number and date of birth, plus the chip’s signed data to {value1}.", { value1: String(host ?? 'the address set in Settings') })
+    : msg("Your wallet signs and encrypts the certificate here. Your passport details stay on this phone.");
 }
 
 const CODES = new Set<string>(Object.values(NfcPassportReaderErrorCode));
@@ -152,14 +153,14 @@ export default function Chip() {
     const claims = certifierClaims(read);
     const card = cardFromFields(claims);
     return (
-      <Screen toolbar={<View className="flex-1"><FlowSteps current={2} /></View>} title="Passport read">
+      <Screen toolbar={<View className="flex-1"><FlowSteps current={2} /></View>} title={msg("Passport read")}>
 
         {/* who, after the prototype's assertion-result.tsx header */}
         <Card row>
           <View className="min-w-0 flex-1">
             <Text textBreakStrategy="balanced" className="font-heading text-title font-semibold uppercase text-foreground">{card.name}</Text>
             <Text textBreakStrategy="balanced" className="mt-1 text-footnote text-muted-foreground">
-              {card.goodUntil === null ? card.document : `${card.document}, good until ${card.goodUntil}`}
+              {card.goodUntil === null ? card.document : msg("{value1}, good until {value2}", { value1: String(card.document), value2: String(card.goodUntil) })}
             </Text>
           </View>
           {read.originalFacePhoto !== undefined ? (
@@ -173,40 +174,38 @@ export default function Chip() {
 
         <VerdictCard verdict={verdict} issuer={issuer} />
 
-        <Details icon={IdCard} title="Review passport details">
+        <Details icon={IdCard} title={msg("Review passport details")}>
           <DocumentGrid cells={documentCells(claims)} />
-          <Text className="px-1 text-caption text-muted-foreground">
-            As stored on your passport&apos;s chip. Long names can be shortened there, as on the photo page&apos;s code lines.
-          </Text>
+          <Text className="px-1 text-caption text-muted-foreground">{msg("As stored on your passport's chip. Long names can be shortened there, as on the photo page's code lines.")}</Text>
         </Details>
 
         {verdict.canContinue && !(verdict.kind === 'not-checked' && issuer === 'self') ? (
           issuer !== null && (
             <>
               <Card>
-                <Label>When you continue</Label>
+                <Label>{msg("When you continue")}</Label>
                 <Text textBreakStrategy="balanced" className="text-footnote text-muted-foreground">{disclosure(issuer, service && certifierLabel(service))}</Text>
                 {read.originalFacePhoto !== undefined && <Text textBreakStrategy="balanced" className="text-footnote text-muted-foreground">{PHOTO_NOTE}</Text>}
                 {issuer === 'certifier' && <>
-                  <Text className="text-footnote text-foreground">The service must cover the cost of a new ID. You won’t be asked to pay.</Text>
-                  <InfoButton showTitle title="What stays on my phone?" body="Your photo and recovery words stay here. The service keeps your wallet ID, card number and request status. Your digital ID is public. Your passport details aren’t published with it." />
+                  <Text className="text-footnote text-foreground">{msg("The service must cover the cost of a new ID. You won’t be asked to pay.")}</Text>
+                  <InfoButton showTitle title={msg("What stays on my phone?")} body={msg("Your photo and recovery words stay here. The service keeps your wallet ID, card number and request status. Your digital ID is public. Your passport details aren’t published with it.")} />
                   <InfoButton showTitle {...costInfo} />
                 </>}
               </Card>
               {faceCheckEnabled() && read.originalFacePhoto !== undefined && <FaceCheckEntry result={faceCheck} />}
               {issuer === 'certifier' ? service ? (
-                <Button label="Send for verification" onPress={() => {
+                <Button label={msg("Send for verification")} onPress={() => {
                   setFlow({ service, paymentKey: undefined, sponsored: null, did: null });
                   router.push('/flow/verifying');
                 }} />
-              ) : <Body tone="error">We can’t find the verification service. Check your settings and try again.</Body>
-                : <Button label="Sign on this phone" onPress={() => router.push('/flow/self-signed')} />}
+              ) : <Body tone="error">{msg("We can’t find the verification service. Check your settings and try again.")}</Body>
+                : <Button label={msg("Sign on this phone")} onPress={() => router.push('/flow/self-signed')} />}
             </>
           )
         ) : (
-          <Button label="Read the chip again" onPress={() => setFlow({ read: null, sponsored: null })} />
+          <Button label={msg("Read the chip again")} onPress={() => setFlow({ read: null, sponsored: null })} />
         )}
-        <TextButton label="Cancel" onPress={exitFlow} />
+        <TextButton label={msg("Cancel")} onPress={exitFlow} />
       </Screen>
     );
   }
@@ -219,48 +218,48 @@ export default function Chip() {
   if (noNfc || (nfcOff && os === 'android')) {
     return <OnboardingStep icon={IdCard} back={false} progress={<FlowSteps current={1} />}
       art={<Illustration scene="check" compact />}
-      title={noNfc ? 'This phone can’t read chips' : 'Turn on NFC'}
-      body={noNfc ? 'You need a phone with NFC to read your passport. You can still use the rest of your wallet.'
-        : 'Your phone uses NFC to read the passport chip. Turn it on in Settings, then come back here.'}
-      primary={noNfc ? { label: 'Back to Identity', onPress: exitFlow }
-        : { label: 'Open NFC settings', onPress: () => void openNfcSettings() }}
-      secondary={noNfc ? undefined : { label: 'Cancel', onPress: exitFlow }} />;
+      title={noNfc ? msg("This phone can’t read chips") : msg("Turn on NFC")}
+      body={noNfc ? msg("You need a phone with NFC to read your passport. You can still use the rest of your wallet.")
+        : msg("Your phone uses NFC to read the passport chip. Turn it on in Settings, then come back here.")}
+      primary={noNfc ? { label: msg("Back to Identity"), onPress: exitFlow }
+        : { label: msg("Open NFC settings"), onPress: () => void openNfcSettings() }}
+      secondary={noNfc ? undefined : { label: msg("Cancel"), onPress: exitFlow }} />;
   }
 
   if (checkingNfc || photo === undefined || issuer === null) {
     return <OnboardingStep icon={IdCard} back={false} progress={<FlowSteps current={1} />}
-      title="Getting ready" body="Checking your phone and passport settings…"
-      secondary={{ label: 'Cancel', onPress: exitFlow }} />;
+      title={msg("Getting ready")} body={msg("Checking your phone and passport settings…")}
+      secondary={{ label: msg("Cancel"), onPress: exitFlow }} />;
   }
 
   if (photo === null) {
     return <OnboardingStep icon={IdCard} progress={<FlowSteps current={1} />}
       art={<Illustration scene="cards" compact />}
-      title="Keep your passport photo?"
+      title={msg("Keep your passport photo?")}
       body={PHOTO_QUESTION}
-      primary={{ label: 'Keep photo on this phone', disabled: savingPhoto, onPress: () => void choosePhoto('keep') }}
-      secondary={{ label: 'Skip the photo', disabled: savingPhoto, onPress: () => void choosePhoto('skip') }}>
-      {choiceError && <Body tone="error">Couldn’t save your choice. Try again.</Body>}
+      primary={{ label: msg("Keep photo on this phone"), disabled: savingPhoto, onPress: () => void choosePhoto('keep') }}
+      secondary={{ label: msg("Skip the photo"), disabled: savingPhoto, onPress: () => void choosePhoto('skip') }}>
+      {choiceError && <Body tone="error">{msg("Couldn’t save your choice. Try again.")}</Body>}
     </OnboardingStep>;
   }
 
-  const placement = os === 'ios' ? 'Hold the top of your iPhone against the middle of the front cover.'
-    : 'Lay the back of your phone flat on the middle of the front cover.';
+  const placement = os === 'ios' ? msg("Hold the top of your iPhone against the middle of the front cover.")
+    : msg("Lay the back of your phone flat on the middle of the front cover.");
   return (
     <OnboardingStep icon={IdCard} progress={<FlowSteps current={1} />} back={false}
       art={<HoldPhoneArt reading={reading} searching={reading && searching && !found} />}
-      title={reading ? (found ? 'Chip found' : os === 'ios' ? 'Reading your passport' : 'Looking for the chip') : error?.title ?? 'Read the passport chip'}
-      body={reading ? found ? 'Keep still while we read your passport.' : searching ? 'Slide your phone slowly across the cover. Stop as soon as you feel a vibration.' : placement : help ?? 'Close your passport. ' + placement}
-      info={{ title: 'How to hold your phone', body: holdTips(os).join('\n\n') }}
+      title={reading ? (found ? msg("Chip found") : os === 'ios' ? msg("Reading your passport") : msg("Looking for the chip")) : error?.title ?? msg("Read the passport chip")}
+      body={reading ? found ? msg("Keep still while we read your passport.") : searching ? msg("Slide your phone slowly across the cover. Stop as soon as you feel a vibration.") : placement : help ?? msg("Close your passport. {placement}", { placement: String(placement) })}
+      info={{ title: msg("How to hold your phone"), body: holdTips(os).join('\n\n') }}
       primary={error === null || error.retry === 'chip'
-          ? { label: reading ? 'Reading…' : error ? 'Try again' : 'Start reading', onPress: () => void start(), disabled: reading }
+          ? { label: reading ? msg("Reading…") : error ? msg("Try again") : msg("Start reading"), onPress: () => void start(), disabled: reading }
           : error.retry === 'scan'
-            ? { label: 'Scan your document again', onPress: () => router.replace('/flow/scan') }
+            ? { label: msg("Scan your document again"), onPress: () => router.replace('/flow/scan') }
             : undefined}
-      secondary={{ label: 'Cancel', onPress: () => (reading ? stopReading() : exitFlow()) }}
+      secondary={{ label: msg("Cancel"), onPress: () => (reading ? stopReading() : exitFlow()) }}
     >
-      {!!error && failures >= 2 && <Button variant="secondary" label="Get scanning help" onPress={() => router.push('/help')} />}
-      {!reading && !error && <Text className="text-center text-footnote text-muted-foreground">Remove the phone case and keep both still until the read finishes.</Text>}
+      {!!error && failures >= 2 && <Button variant="secondary" label={msg("Get scanning help")} onPress={() => router.push('/help')} />}
+      {!reading && !error && <Text className="text-center text-footnote text-muted-foreground">{msg("Remove the phone case and keep both still until the read finishes.")}</Text>}
     </OnboardingStep>
   );
 }
@@ -269,45 +268,45 @@ export default function Chip() {
 function VerdictCard({ verdict, issuer }: { verdict: ChipVerdict; issuer: IssuerMode | null }) {
   const [status, text]: [CheckStatus, string] =
     verdict.kind === 'issuer-confirmed'
-      ? ['pass', 'This phone confirmed the country that issued your passport.']
+      ? ['pass', msg("This phone confirmed the country that issued your passport.")]
       : verdict.kind === 'issuer-unknown'
         ? [
             'notChecked',
             issuer === 'certifier'
-              ? "This phone couldn't establish who issued your passport. The verification service will check it next."
-              : "This phone couldn't establish who issued your passport. A self-signed certificate records only what was read.",
+              ? msg("This phone couldn't establish who issued your passport. The verification service will check it next.")
+              : msg("This phone couldn't establish who issued your passport. A self-signed certificate records only what was read."),
           ]
         : verdict.kind === 'not-checked'
           ? [
               'notChecked',
               issuer === 'certifier'
-                ? "This phone couldn't check your chip's signature. The verification service will check it next."
-                : "This phone couldn't check your chip's signature, so a self-signed certificate can't be made from this read.",
+                ? msg("This phone couldn't check your chip's signature. The verification service will check it next.")
+                : msg("This phone couldn't check your chip's signature, so a self-signed certificate can't be made from this read."),
             ]
           : verdict.reread
-            ? ['fail', "Part of the chip's data doesn't match its signature. This can happen when the read is interrupted: read the chip again."]
-            : ['fail', "The chip's data doesn't match its signature."];
+            ? ['fail', msg("Part of the chip's data doesn't match its signature. This can happen when the read is interrupted: read the chip again.")]
+            : ['fail', msg("The chip's data doesn't match its signature.")];
   // The reader's own reason, so a report can say what happened. Technical text about the chip's
   // signed data, nothing personal.
-  const reason = 'reason' in verdict && verdict.reason !== '' ? `Reader: ${verdict.reason}` : undefined;
-  return <StatusCard status={status} title="Chip signature" text={text} detail={reason} />;
+  const reason = 'reason' in verdict && verdict.reason !== '' ? msg("Reader: {value1}", { value1: String(verdict.reason) }) : undefined;
+  return <StatusCard status={status} title={msg("Chip signature")} text={text} detail={reason} />;
 }
 
 /** The opt-in face check (dev and preview builds): an offer before Continue, or the result once run. */
 function FaceCheckEntry({ result }: { result: FlowState['faceCheck'] }) {
   if (result === null) {
-    return <Button label="Check it's you (optional)" variant="secondary" onPress={() => router.push('/flow/face-check')} />;
+    return <Button label={msg("Check it's you (optional)")} variant="secondary" onPress={() => router.push('/flow/face-check')} />;
   }
   const o = FACE_OUTCOME[result.match];
   return (
     <>
       <StatusCard
         status={o.status}
-        title={`Face check: ${o.title}`}
-        text={`${o.text} Checked on this phone. Kept with your certificate.`}
-        detail={`Score ${result.score.toFixed(2)}`}
+        title={msg("Face check: {value1}", { value1: String(o.title) })}
+        text={msg("{value1} Checked on this phone. Kept with your certificate.", { value1: String(o.text) })}
+        detail={msg("Score {value1}", { value1: String(result.score.toFixed(2)) })}
       />
-      <TextButton label="Check again" onPress={() => router.push('/flow/face-check')} />
+      <TextButton label={msg("Check again")} onPress={() => router.push('/flow/face-check')} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { useRef, useState } from 'react';
 import { AccessibilityInfo, Keyboard, Pressable, Text, View } from 'react-native';
 import { Info } from './icons';
@@ -26,7 +27,7 @@ export function InfoButton({ title, body, showTitle = false, rowIcon: Icon, acti
         ref={trigger}
         accessibilityRole="button"
         accessibilityLabel={title}
-        accessibilityHint="Opens more information"
+        accessibilityHint={msg("Opens more information")}
         accessibilityState={{ expanded: open }}
         onPress={() => { Keyboard.dismiss(); setOpen(true); }}
         className={Icon
@@ -44,7 +45,7 @@ export function InfoButton({ title, body, showTitle = false, rowIcon: Icon, acti
       </Pressable>
       {open && (
         <Sheet open title={title} body={body} onClose={close}>
-          <Button size="lg" label="Got it" onPress={close} />
+          <Button size="lg" label={msg("Got it")} onPress={close} />
           {action && <TextButton tone="quiet" label={action.label} onPress={() => {
             setOpen(false);
             action.onPress();

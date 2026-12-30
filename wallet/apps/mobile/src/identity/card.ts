@@ -1,22 +1,23 @@
+import { msg, quantity } from '../i18n/format';
 import { country } from '../certificate/country';
 
 export const CHIP_LEVEL = {
   level: 3,
-  name: 'Passport chip checked',
+  name: msg("Passport chip checked"),
   meaning:
-    "The country that issued your passport signed the data on its chip, and that data hasn't been changed. It can't yet prove the chip is the original, or that the passport is yours.",
+    msg("The country that issued your passport signed the data on its chip, and that data hasn't been changed. It can't yet prove the chip is the original, or that the passport is yours."),
 } as const;
 
 /** A certificate the wallet signed itself (testing and dev phase): no level, no checks by anyone else. */
 export const SELF_SIGNED = {
-  name: 'Signed on this phone',
+  name: msg("Signed on this phone"),
   meaning:
-    "You signed this certificate yourself from your passport's chip data. No verification service has checked it.",
+    msg("You signed this certificate yourself from your passport's chip data. No verification service has checked it."),
 } as const;
 
 export const UNCHECKED_ISSUER = {
-  name: 'Issuer not confirmed',
-  meaning: 'This phone can’t confirm the issuer’s passport check. Ask the issuer whether this certificate is still accepted.',
+  name: msg("Issuer not confirmed"),
+  meaning: msg("This phone can’t confirm the issuer’s passport check. Ask the issuer whether this certificate is still accepted."),
 } as const;
 
 // A recovered certificate can be readable before this phone knows its
@@ -30,22 +31,22 @@ export function heldCard(fields: Record<string, string>, cert: { certifier: stri
 }
 
 export const UNPROVED = {
-  title: 'Nothing proved yet',
-  body: "Scan your passport and Assert shows you exactly what it could check, and what it couldn't.",
+  title: msg("Nothing proved yet"),
+  body: msg("Scan your passport and Assert shows you exactly what it could check, and what it couldn't."),
 } as const;
 
 /** Under "Scan a document": two lines at most, so it reads at a glance. */
-export const SCAN_NOTE = 'A verification service checks your chip and keeps your ID, card number and request status.';
+export const SCAN_NOTE = msg("A verification service checks your chip and keeps your ID, card number and request status.");
 
 /** Shown with the photo after a read: it is kept on this phone once the certificate is issued (portrait.ts). */
-export const PHOTO_NOTE = 'Your photo is kept on this phone, for your card. You can turn this off in Settings.';
+export const PHOTO_NOTE = msg("Your photo is kept on this phone, for your card. You can turn this off in Settings.");
 
 /** Asked once, before the first chip read (identity/photoChoice.ts). */
 export const PHOTO_QUESTION =
-  "Assert can read the photo from your passport's chip and keep it on this phone, to show on your card. It isn't sent anywhere. You can change this later in Settings.";
+  msg("Assert can read the photo from your passport's chip and keep it on this phone, to show on your card. It isn't sent anywhere. You can change this later in Settings.");
 
 /** Self-signed mode: the read is signed on the phone and the passport details are not sent anywhere. */
-export const SCAN_NOTE_SELF = 'Read and signed on this phone. Your details are not sent to a verification service.';
+export const SCAN_NOTE_SELF = msg("Read and signed on this phone. Your details are not sent to a verification service.");
 
 export type IdentityCardData = {
   name: string;
@@ -60,7 +61,7 @@ export type IdentityCardData = {
   warning?: string;
 };
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [msg("Jan"), msg("Feb"), msg("Mar"), msg("Apr"), msg("May"), msg("Jun"), msg("Jul"), msg("Aug"), msg("Sep"), msg("Oct"), msg("Nov"), msg("Dec")];
 
 /** The local date as YYYY-MM-DD, the form the passport's dates take. */
 export function isoDate(d: Date): string {
@@ -102,9 +103,9 @@ export function cardFromFields(fields: Record<string, string | undefined>): Iden
     .map((p) => Array.from(p)[0])
     .join('');
   return {
-    name: name || 'Passport holder',
+    name: name || msg("Passport holder"),
     initials: initials || '?',
-    document: fields.issuingState ? `${country(fields.issuingState).name} passport` : 'Passport',
+    document: fields.issuingState ? msg("{value1} passport", { value1: String(country(fields.issuingState).name) }) : msg("Passport"),
     goodUntil: fields.documentExpiry ? formatDocDate(fields.documentExpiry) : null,
     expires: fields.documentExpiry && formatDocDate(fields.documentExpiry) !== null ? fields.documentExpiry : null,
     selfSigned: isSelfSigned(fields),
@@ -133,7 +134,7 @@ export function expiryState(expires: string | null, now: Date): ExpiryState | nu
 
 /** The line a card or certificate shows for its expiry state. */
 export function expiryLabel(state: ExpiryState, goodUntil: string | null): string {
-  if (state.kind === 'expired') return goodUntil === null ? 'Passport expired' : `Passport expired on ${goodUntil}`;
-  if (state.kind === 'soon') return state.days === 0 ? 'Passport expires today' : `Passport expires in ${state.days} day${state.days === 1 ? '' : 's'}`;
-  return goodUntil === null ? 'Valid' : `Good until ${goodUntil}`;
+  if (state.kind === 'expired') return goodUntil === null ? msg("Passport expired") : msg("Passport expired on {value1}", { value1: String(goodUntil) });
+  if (state.kind === 'soon') return state.days === 0 ? msg("Passport expires today") : quantity(state.days, 'Passport expires in {count} day', 'Passport expires in {count} days');
+  return goodUntil === null ? msg("Valid") : msg("Good until {value1}", { value1: String(goodUntil) });
 }

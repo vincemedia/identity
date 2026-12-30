@@ -1,3 +1,4 @@
+import permissions from './src/i18n/native.en.json';
 import type { ExpoConfig, ConfigContext } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -40,17 +41,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-nfc-passport-reader',
       {
         nfcReaderUsageDescription:
-          'Assert reads your passport chip to check it was issued by your country.',
+          permissions.NFCReaderUsageDescription,
       },
     ],
-    ['expo-camera', { cameraPermission: 'Assert uses the camera to read your passport and scan wallet comparison and practice codes.', microphonePermission: false }],
+    ['expo-camera', { cameraPermission: permissions.NSCameraUsageDescription, microphonePermission: false }],
     'expo-secure-store',
     './plugins/withWalletBackupRules',
     // The wallet's storage on the phone (src/storage/sqlite).
     // SQLCipher: the wallet database is encrypted (key derived from the wallet key, src/secrets/dbKey.ts).
     ['expo-sqlite', { useSQLCipher: true }],
     // App-level unlock before the wallet key is used or the phrase shown (NSFaceIDUsageDescription).
-    ['expo-local-authentication', { faceIDPermission: 'Assert uses Face ID to unlock your wallet.' }],
+    ['expo-local-authentication', { faceIDPermission: permissions.NSFaceIDUsageDescription }],
     'expo-dev-client',
     // onnxruntime-c from a local pod: the trunk pod's download host is broken (plugins/withOnnxruntimeLocalPod.js).
     './plugins/withOnnxruntimeLocalPod',

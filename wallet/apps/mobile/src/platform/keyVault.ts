@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { Utils } from '@bsv/sdk';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
@@ -233,7 +234,7 @@ export function provision(rootKeyHex: string, opts: { migrateLegacy?: boolean; p
     const kek = generateKek();
     const kekId = generateKekId();
     const alias = `assert.kek.${kekId}`;
-    await putKek(policy, alias, kek, opts.prompt ?? 'Protect your wallet key');
+    await putKek(policy, alias, kek, opts.prompt ?? msg("Protect your wallet key"));
     const envelope = sealSecret(kek, kekId, 'rootKey', rootKeyHex);
     await SecureStore.setItemAsync(ENVELOPE, JSON.stringify(envelope), STORE);
     await writeSentinel({ v: 1, createdHere: !opts.migrateLegacy, kekId, policy, alias });
@@ -368,7 +369,7 @@ export function stageRoot(id: string, root: string, identity: string, network: s
     // prompt or a process kill always leaves enough information to clean up.
     await saveCandidate(c);
     if (await candidateId() !== id) throw new WalletKeyUnreadable();
-    await putKek(policy, next.alias, kek, 'Protect your wallet');
+    await putKek(policy, next.alias, kek, msg("Protect your wallet"));
   });
 }
 
@@ -393,7 +394,7 @@ export function repairStage(id: string, root: string, allowDegraded: boolean) {
     c.next = { ...c.next, policy, alias: 'assert.kek.' + id + '.repair',
       envelope: sealSecret(kek, id, 'rootKey', root) };
     await saveCandidate(c);
-    await putKek(policy, c.next.alias, kek, 'Repair this wallet');
+    await putKek(policy, c.next.alias, kek, msg("Repair this wallet"));
   });
 }
 
@@ -401,8 +402,8 @@ export function verifyStage(id: string) {
   return serial(async () => {
     const c = await candidate(id);
     const s = c.next;
-    await appCheckIfNeeded(s, 'Verify your wallet');
-    const hex = await readKek(s, 'Verify your wallet');
+    await appCheckIfNeeded(s, msg("Verify your wallet"));
+    const hex = await readKek(s, msg("Verify your wallet"));
     if (!hex) throw new WalletKeyUnreadable();
     const kek = Utils.toArray(hex, 'hex');
     const root = await openRootKey(kek, s);
@@ -547,9 +548,9 @@ async function upgradeIfNeeded(s: Sentinel, kek: number[]): Promise<void> {
   if (prepared?.alias !== s.alias || prepared.retired?.alias !== alias ||
       prepared.retired.policy !== target) throw new WalletKeyUnreadable();
   try {
-    await putKek(target, alias, kek, 'Protect your wallet key');
-    await appCheckIfNeeded(next, 'Verify stronger protection');
-    const saved = await readKek(next, 'Verify stronger protection');
+    await putKek(target, alias, kek, msg("Protect your wallet key"));
+    await appCheckIfNeeded(next, msg("Verify stronger protection"));
+    const saved = await readKek(next, msg("Verify stronger protection"));
     if (!saved || saved !== Utils.toHex(kek)) throw new WalletKeyUnreadable();
     await openRootKey(Utils.toArray(saved, 'hex'), next);
   } catch (error) {

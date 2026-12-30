@@ -34,6 +34,10 @@ describe('shouldCover (app switcher snapshot)', () => {
 describe('isSensitiveScreen (Android FLAG_SECURE)', () => {
   it.each([
     ['(main)', 'flow', 'chip'],
+    ['(main)', 'renewals'],
+    ['(main)', 'share'],
+    ['(main)', 'sharing-history'],
+    ['(onboarding)', 'stolen'],
     ['(main)', 'recovery-phrase'],
     ['(main)', 'check-backup'],
     ['(main)', 'move-wallet'],

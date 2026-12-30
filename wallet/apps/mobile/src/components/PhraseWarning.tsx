@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { Text, View } from 'react-native';
 import { TriangleAlert } from './icons';
 
@@ -11,8 +12,8 @@ export function PhraseWarning({ restoring = false }: { restoring?: boolean }) {
       <TriangleAlert className="text-foreground" size={18} />
       <Text textBreakStrategy="balanced" className="min-w-0 flex-1 text-footnote text-foreground">
         {restoring
-          ? 'Only type your words here in Assert. Never share them on a website, by email or on a call.'
-          : 'Never type these words on a website or tell anyone, even someone who says they work for Assert.'}
+          ? msg("Only type your words here in Assert. Never share them on a website, by email or on a call.")
+          : msg("Never type these words on a website or tell anyone, even someone who says they work for Assert.")}
       </Text>
     </View>
   );

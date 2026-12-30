@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { AccessibilityInfo, Dimensions, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, FadeIn, useReducedMotion, withTiming, type EntryAnimationsValues } from 'react-native-reanimated';
@@ -21,6 +22,7 @@ function slideUp({ targetHeight }: EntryAnimationsValues) {
 export function Sheet({
   open,
   onClose,
+  onDismiss,
   title,
   body,
   icon,
@@ -29,6 +31,8 @@ export function Sheet({
 }: {
   open: boolean;
   onClose: () => void;
+  /** iOS signals when it is safe to present the next modal. */
+  onDismiss?: () => void;
   title: string;
   body?: ReactNode;
   icon?: ReactNode;
@@ -65,6 +69,7 @@ export function Sheet({
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onClose}
+      onDismiss={onDismiss}
       onShow={() => {
         if (heading.current) AccessibilityInfo.sendAccessibilityEvent(heading.current, 'focus');
       }}
@@ -74,7 +79,7 @@ export function Sheet({
           navigation bar, which left the sheet floating that far above the bottom. */}
       <View style={{ height: screen.height, justifyContent: 'flex-end' }}>
         <Animated.View entering={still ? undefined : FadeIn.duration(180)} style={StyleSheet.absoluteFill}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} />
+          <Pressable accessibilityRole="button" accessibilityLabel={msg("Close")} onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} />
         </Animated.View>
         {/* On a tablet the sheet keeps a readable width, centred on the bottom edge. */}
         <Animated.View

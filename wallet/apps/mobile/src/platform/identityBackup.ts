@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { PrivateKey, ProtoWallet, type WalletInterface } from '@bsv/sdk';
 import { phraseToRootKey } from 'identity-core';
 import { chain } from '../config';
@@ -34,7 +35,7 @@ export async function currentRecords(wallet: WalletInterface) {
 }
 
 export function finishWithAvailableCards(expected: string, live: () => boolean) {
-  return withIdentityRecords('Finish with available certificates', live, async (wallet, _db, active) => {
+  return withIdentityRecords(msg("Finish with available certificates"), live, async (wallet, _db, active) => {
     const subject = (await wallet.getPublicKey({ identityKey: true })).publicKey;
     const { records } = await currentRecords(wallet);
     if (!active() || recordDigest(records) !== expected) throw new IdentityFileError('review');
@@ -43,7 +44,7 @@ export function finishWithAvailableCards(expected: string, live: () => boolean) 
 }
 
 export function exportIdentity(live: () => boolean) {
-  return withIdentityRecords('Save encrypted identity records', live, async wallet => {
+  return withIdentityRecords(msg("Save encrypted identity records"), live, async wallet => {
     const { records, unreviewedRemovals } = await currentRecords(wallet);
     // A setup selection may be the only remaining copy of the removal list.
     const excluded = new Set(unreviewedRemovals);
@@ -64,7 +65,7 @@ export function previewAfterRestore(raw: string) {
 
 // Practice can update the check date, but never installs records or registers restore intent.
 export function rehearseIdentity(raw: string, live: () => boolean) {
-  return withIdentityRecords('Test your saved file', live, async (wallet, db, active) => {
+  return withIdentityRecords(msg("Test your saved file"), live, async (wallet, db, active) => {
     const { summary, fileSerials } = await importRecords(wallet, db, chain(), raw, await hints(wallet), active, 'rehearse');
     if (!active()) throw new IdentityFileError('changed');
     if (summary.review.matchesCurrent && !summary.pending) await rememberInspection(summary, true);
@@ -73,7 +74,7 @@ export function rehearseIdentity(raw: string, live: () => boolean) {
 }
 
 export function inspectIdentity(raw: string, live: () => boolean) {
-  return withIdentityRecords('Check this identity file', live, async (wallet, db, active) => {
+  return withIdentityRecords(msg("Check this identity file"), live, async (wallet, db, active) => {
     const { summary } = await importRecords(wallet, db, chain(), raw, await hints(wallet), active, 'preview', async file => {
       const generation = await activeGeneration();
       if (!generation || !active()) throw new IdentityFileError('changed');
@@ -87,7 +88,7 @@ export function inspectIdentity(raw: string, live: () => boolean) {
 }
 
 export function restoreIdentity(raw: string, review: Review, live: () => boolean) {
-  const prompt = review.reconciled ? 'Resolve request and restore records' : 'Restore identity records';
+  const prompt = review.reconciled ? msg("Resolve request and restore records") : msg("Restore identity records");
   return withIdentityRecords(prompt, live, async (wallet, db, active) => {
     const store = await didStoreForWallet(wallet);
     const result = await importRecords(wallet, db, chain(), raw, await hints(wallet), active, review, async file => {

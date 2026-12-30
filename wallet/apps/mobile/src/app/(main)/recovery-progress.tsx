@@ -1,9 +1,11 @@
+import { msg, displayDate, quantity } from '../../i18n/format';
 import { signInHelp } from '@/i18n';
 import { pilotEnabled } from '@/config';
 import { shortSerial } from '@/certificate/display';
-import { RecoveryArt } from '@/recovery/RecoveryArt';
-import { advice, nextStep } from '@/recovery/readiness';
-import { activeGeneration } from '@/platform/keyVault';
+import { readProgress } from '@/recovery/overview';
+import { finishWithAvailableCards } from '@/platform/identityBackup';
+import { BackupSummary } from '@/recovery/BackupSummary';
+import { advice, due, nextStep } from '@/recovery/readiness';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -13,48 +15,8 @@ import { Body, Button, Spinner, TextButton } from '@/components/ui';
 import { Details } from '@/components/Section';
 import { Group } from '@/components/Group';
 import { useBackupStatus } from '@/platform/backupGate';
-import { currentRecords, finishWithAvailableCards } from '@/platform/identityBackup';
-import { identityIntent, lastCopy, lastInspection, lastQuiz, lastWords, savedFolder } from '@/platform/identityIntent';
-import { withWalletSession } from '@/platform/wallet';
-import { recordDigest } from '@/recovery/identityFile';
 import { backupInfo } from '@/recovery/topics';
 import { Choice, RecoveryPage, Tip } from '@/recovery/RecoveryUI';
-
-async function readProgress() {
-  return withWalletSession(async wallet => {
-    const subject = (await wallet.getPublicKey({ identityKey: true })).publicKey;
-    const resume = !!await identityIntent(subject);
-    try {
-      const { records, localId, did, unreviewedRemovals } = await currentRecords(wallet);
-      const copy = await lastCopy(subject);
-      const opened = await lastInspection(subject);
-      const fileCheck = opened?.digest === recordDigest(records) ? opened.checked : undefined;
-      const words = await lastWords(subject);
-      const quiz = await lastQuiz(subject);
-      const folder = await savedFolder(subject);
-      const missing = records.missingCards?.length ?? 0;
-      const unresolved = records.unfinishedDid || !!records.pending?.length;
-      const partial = unresolved || missing > 0;
-      const expected = recordDigest(records);
-      let backup = 'Save or check a file';
-      if (unreviewedRemovals.length) backup = 'Review removed cards';
-      else if (partial) backup = 'Incomplete';
-      else if (copy) backup = copy.digest === expected
-        ? fileCheck ? 'Matches · Opened ' + new Date(fileCheck).toLocaleDateString() : 'Saved · Try opening your file' : 'Update needed';
-      else if (!did && !records.certificates.length && !records.removed?.length) backup = 'No records on this phone';
-      else if (opened) backup = 'Checked file differs · Review records';
-      const canExport = !!(did || records.certificates.length || records.removed?.length);
-      const folderFailed = !!folder && (folder.generation !== await activeGeneration() || folder.digest !== expected);
-      const issued = records.certificates.filter(c => c.certifier !== subject).map(c => c.serialNumber);
-      return { resume, backup, details: {
-        words, quiz, issued, auto: !!folder, folderFailed, complete: !partial && !unreviewedRemovals.length,
-        matches: copy?.digest === expected, fileCheck,
-        missing, expected, unresolved, localId, networkId: !!did, count: records.certificates.length,
-        canExport,
-      } };
-    } catch { return { resume, backup: 'Records need a check' }; }
-  });
-}
 
 export default function RecoveryProgress() {
   const [status, setStatus] = useState<Awaited<ReturnType<typeof readProgress>> | 'locked'>();
@@ -105,77 +67,80 @@ export default function RecoveryProgress() {
     else openFile();
   };
   return (
-    <RecoveryPage title="Recovery"
-      art={step === 'current' ? <RecoveryArt scene="ready" /> : undefined}
+    <RecoveryPage title={msg("Recovery")}
       info={backupInfo}
-      body="Your words open the wallet. Your file brings back your cards."
-      primary={step && !progress?.resume && !checked?.missing ? { label: step === 'current' ? 'Practice recovery' : advice[step], onPress: action } : undefined}>
+      body={msg("Your words open the wallet. Your file brings back your cards.")}
+      primary={step && !progress?.resume && !checked?.missing ? { label: step === 'current' ? msg("Practice recovery") : advice[step], onPress: action } : undefined}>
+      {checked && backup && (checked.canExport || progress?.resume || !checked.complete) && <BackupSummary
+        ready={step === 'current'} words={backup !== 'unchecked' && !due(checked.words)}
+        file={!checked.canExport ? undefined : checked.matches && !due(checked.fileCheck) && checked.complete}
+        paused={!!progress?.resume || !checked.complete || checked.folderFailed}
+      />}
       {progress?.resume && <Group>
-        <Choice icon={TriangleAlert} title={checked?.missing ? 'Finish restoring your certificates' : 'Finish restoring your ID'} detail="Open the file you chose during setup to check the records." onPress={openFile} />
+        <Choice icon={TriangleAlert} title={checked?.missing ? msg("Finish restoring your certificates") : msg("Finish restoring your ID")} detail={msg("Open the file you chose during setup to check the records.")} onPress={openFile} />
       </Group>}
       {!!checked?.missing && <View className="gap-3 rounded-3xl bg-card p-5" accessibilityLiveRegion="polite">
-        <Body>{checked.missing} {checked.missing === 1 ? 'certificate is' : 'certificates are'} still missing.{checked.canExport ? ' You can save a partial backup now.' : ''}</Body>
+        <Body>{quantity(checked.missing, "{count} certificate is still missing.", "{count} certificates are still missing.")}{checked.canExport ? msg(" You can save a partial backup now.") : ''}</Body>
         {confirm ? <>
-          <Body>Clear this reminder? You can add missing cards later. Nothing gets deleted. ID and issuer checks still apply.</Body>
-          {error && <Body tone="error">Couldn’t confirm this change. Check your records again and unlock to retry.</Body>}
-          <Button label={checked.count ? 'Keep these certificates' : 'Clear certificate reminder'} busy={busy} onPress={() => void finish()} />
-          <Button label="Keep looking" disabled={busy} variant="secondary" onPress={() => { setConfirm(false); setError(false); }} />
-        </> : <TextButton label="Finish with available certificates" onPress={() => setConfirm(true)} />}
+          <Body>{msg("Clear this reminder? You can add missing cards later. Nothing gets deleted. ID and issuer checks still apply.")}</Body>
+          {error && <Body tone="error">{msg("Couldn’t confirm this change. Check your records again and unlock to retry.")}</Body>}
+          <Button label={checked.count ? msg("Keep these certificates") : msg("Clear certificate reminder")} busy={busy} onPress={() => void finish()} />
+          <Button label={msg("Keep looking")} disabled={busy} variant="secondary" onPress={() => { setConfirm(false); setError(false); }} />
+        </> : <TextButton label={msg("Finish with available certificates")} onPress={() => setConfirm(true)} />}
       </View>}
       {status === 'locked' ? <Group>
-        <Choice icon={LifeBuoy} title="Wallet check paused" detail="Get help unlocking this wallet" onPress={() => router.push('/(onboarding)/unlock-help')} />
-      </Group> : <Group title="Your backup">
-        <Choice icon={KeyRound} title="24 recovery words"
-          detail={checked?.words && backup !== 'unchecked' ? 'All 24 checked ' + new Date(checked.words).toLocaleDateString() : checked?.quiz || backup === 'quiz' ? 'Quiz passed · Check all 24' : backup === 'restored' ? 'Key restored · Check your written copy' : backup === null ? 'Checking…' : 'Save and check your words'}
+        <Choice icon={LifeBuoy} title={msg("Wallet check paused")} detail={msg("Get help unlocking this wallet")} onPress={() => router.push('/(onboarding)/unlock-help')} />
+      </Group> : <Group>
+        <Choice icon={KeyRound} title={msg("24 recovery words")}
+          detail={checked?.words && backup !== 'unchecked' ? msg("All 24 checked {displayDate}", { displayDate: String(displayDate(checked.words)) }) : checked?.quiz || backup === 'quiz' ? msg("Quick check done · Check all 24") : backup === 'restored' ? msg("Key restored · Check your written copy") : backup === null ? msg("Checking…") : msg("Save and check your words")}
           onPress={() => router.push(backup === 'unchecked' ? '/backup' : '/recovery-phrase')} />
-        <Choice icon={IdCard} title="Identity backup" detail={progress?.backup ?? 'Checking…'} onPress={openFile} />
-        <Choice icon={Smartphone} title="Move to a new phone" onPress={() => router.push('/move-wallet')} />
+        <Choice icon={IdCard} title={msg("Identity backup")} detail={progress?.backup ?? msg("Checking…")} onPress={openFile} />
+        {checked?.canExport && backup && backup !== 'unchecked' && <Choice icon={ShieldQuestion} title={msg("Automatic copies")}
+          detail={checked.folderFailed ? msg("Check your folder") : checked.auto ? msg("On · Saves changes on Home") : msg("Off · Choose a private folder")} onPress={() => router.push('/automatic-copies')} />}
+        <Choice icon={Smartphone} title={msg("Move to a new phone")} onPress={() => router.push('/move-wallet')} />
       </Group>}
-      <Details icon={ShieldAlert} title="Lost phone, words or access?">
+      <Details icon={ShieldAlert} title={msg("Lost phone, words or access?")}>
         <Group>
-          <Choice icon={ShieldAlert} title="Someone may have my words" onPress={() => router.push('/(onboarding)/exposed')} />
-          <Choice icon={Smartphone} title="My phone was lost or stolen" onPress={() => router.push('/(onboarding)/stolen')} />
-          <Choice icon={LifeBuoy} title="I can’t unlock my wallet" onPress={() => router.push('/(onboarding)/unlock-help')} />
-          <Choice icon={ShieldQuestion} title="I need a replacement ID" onPress={() => router.push('/(onboarding)/replacement-help')} />
+          <Choice icon={ShieldAlert} title={msg("Someone may have my words")} onPress={() => router.push('/(onboarding)/exposed')} />
+          <Choice icon={Smartphone} title={msg("My phone was lost or stolen")} onPress={() => router.push('/(onboarding)/stolen')} />
+          <Choice icon={LifeBuoy} title={msg("I can’t unlock my wallet")} onPress={() => router.push('/(onboarding)/unlock-help')} />
+          <Choice icon={ShieldQuestion} title={msg("I need a replacement ID")} onPress={() => router.push('/(onboarding)/replacement-help')} />
         </Group>
       </Details>
       {status !== 'locked' && <Group>
-        <Choice icon={BadgeCheck} title="More recovery options"
+        <Choice icon={BadgeCheck} title={msg("More recovery options")}
           onPress={() => setChecking(value => !value)} expanded={checking} />
         {checking && <>
-        {!!checked?.canExport && backup !== 'unchecked' && <Choice icon={ShieldQuestion} title="Automatic copies"
-          detail={checked.folderFailed ? 'Check your folder' : checked.auto ? 'On · Saves changes on Home' : 'Off · Choose a private folder'} onPress={() => router.push('/automatic-copies')} />}
-
-          {backup && backup !== 'unchecked' && <Choice icon={KeyRound} title="Check my 24 words" onPress={() => router.push('/check-backup')} />}
-          {backup && backup !== 'unchecked' && <Choice icon={IdCard} title="Check an identity file" detail="No cards will be added" onPress={() => router.push('/test-backup')} />}
-          {pilotEnabled() && <Choice icon={UsersRound} title="Test wallet recovery" detail="Pilot · Test wallets only" onPress={() => router.push('/(onboarding)/assisted-pilot')} />}
-          <Choice icon={UsersRound} title="Recovery contacts" detail="Practice only · Can’t restore your key" onPress={() => router.push('/(onboarding)/contacts')} />
+          {backup && backup !== 'unchecked' && <Choice icon={KeyRound} title={msg("Check my 24 words")} onPress={() => router.push('/check-backup')} />}
+          {backup && backup !== 'unchecked' && <Choice icon={IdCard} title={msg("Check an identity file")} detail={msg("No cards will be added")} onPress={() => router.push('/test-backup')} />}
+          {pilotEnabled() && <Choice icon={UsersRound} title={msg("Test wallet recovery")} detail={msg("Pilot · Test wallets only")} onPress={() => router.push('/(onboarding)/assisted-pilot')} />}
+          <Choice icon={UsersRound} title={msg("Recovery contacts")} detail={msg("Practice only · Can’t restore your key")} onPress={() => router.push('/(onboarding)/contacts')} />
         </>}
       </Group>}
       {checking && progress && <Group>
-        <Choice icon={IdCard} title="My ID cards" detail={checked ? checked.count + (checked.count === 1 ? ' readable card' : ' readable cards') + (checked.issued?.length ? ' · Check, pause or replace' : '') : 'Records need a check'}
+        <Choice icon={IdCard} title={msg("My ID cards")} detail={checked ? quantity(checked.count, "{count} readable card", "{count} readable cards") + (checked.issued?.length ? msg(" · Check, pause or replace") : '') : msg("Records need a check")}
           expanded={expanded} onPress={() => expand(v => !v)} />
-        {expanded && checked?.issued?.map(serial => <Choice key={serial} icon={BadgeCheck} title={'Card ' + shortSerial(serial)}
-          detail="Check, pause or replace" onPress={() => router.push({ pathname: '/certificate/[serial]', params: { serial: encodeURIComponent(serial) } })} />)}
+        {expanded && checked?.issued?.map(serial => <Choice key={serial} icon={BadgeCheck} title={msg("Card {shortSerial}", { shortSerial: String(shortSerial(serial)) })}
+          detail={msg("Check, pause or replace")} onPress={() => router.push({ pathname: '/certificate/[serial]', params: { serial: encodeURIComponent(serial) } })} />)}
       </Group>}
       {!status ? <Spinner /> : progress && ((checking && expanded) || !checked || !!checked.unresolved) && <View className="gap-5 rounded-3xl bg-card p-5" accessibilityLiveRegion="polite">
-        <Tip icon={CircleCheck} title="Wallet checked on this phone" body="Keep your old phone until you’ve checked your ID and cards here." />
-        {(!checked || checked.unresolved) && <Tip icon={TriangleAlert} title="Some records are incomplete"
-          body="Keep your old phone. Open your saved file or ask the issuer about your request." />}
+        <Tip icon={CircleCheck} title={msg("Wallet checked on this phone")} body={msg("Keep your old phone until you’ve checked your ID and cards here.")} />
+        {(!checked || checked.unresolved) && <Tip icon={TriangleAlert} title={msg("Some records are incomplete")}
+          body={msg("Keep your old phone. Open your saved file or ask the issuer about your request.")} />}
         {checked && <>
           <Tip icon={checked.networkId || checked.localId ? CircleCheck : ShieldQuestion}
-            title={checked.networkId ? 'Digital ID records match' : checked.localId ? 'Local ID matches' : 'No ID records found'}
-            body={checked.networkId ? 'Network status hasn’t been checked.'
-              : checked.localId ? 'This is a card you signed yourself.' : 'If you had an ID, check your old phone or identity file first.'} />
+            title={checked.networkId ? msg("Digital ID records match") : checked.localId ? msg("Local ID matches") : msg("No ID records found")}
+            body={checked.networkId ? msg("Network status hasn’t been checked.")
+              : checked.localId ? msg("This is a card you signed yourself.") : msg("If you had an ID, check your old phone or identity file first.")} />
           <Tip icon={checked.count ? CircleCheck : ShieldQuestion}
-            title={checked.count ? checked.count + (checked.count === 1 ? ' readable certificate' : ' readable certificates') : 'No certificates found'}
-            body={checked.count ? 'Ask each issuer if the cards still work.' : 'Use your encrypted file or ask your issuer about replacement.'} />
+            title={checked.count ? quantity(checked.count, "{count} readable certificate", "{count} readable certificates") : msg("No certificates found")}
+            body={checked.count ? msg("Ask each issuer if the cards still work.") : msg("Use your encrypted file or ask your issuer about replacement.")} />
         </>}
-        <Tip icon={ShieldQuestion} title="Check where you use Assert" body="If you’ve used Assert to sign in to an app or website, try signing in again."
+        <Tip icon={ShieldQuestion} title={msg("Check where you use Assert")} body={msg("If you’ve used Assert to sign in to an app or website, try signing in again.")}
           info={signInHelp} />
       </View>}
-      {(checking || status === 'locked' || (progress && !checked)) && <TextButton label="Check again" onPress={() => setRetry(n => n + 1)} />}
-      {progress?.resume && <Body tone="muted">Restoring here won’t lock another phone.</Body>}
+      {(checking || status === 'locked' || (progress && !checked)) && <TextButton label={msg("Check again")} onPress={() => setRetry(n => n + 1)} />}
+      {progress?.resume && <Body tone="muted">{msg("Restoring here won’t lock another phone.")}</Body>}
     </RecoveryPage>
   );
 }

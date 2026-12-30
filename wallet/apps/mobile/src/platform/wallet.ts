@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import type { FileSummary } from '../recovery/identityFile';
 import { checkedQuiz, rememberIntent, forgetIdentityHints } from './identityIntent';
 import { KeyDeriver, PrivateKey } from '@bsv/sdk';
@@ -17,6 +18,7 @@ import { forgetPhotoChoice } from '../identity/photoChoice';
 import { deleteFaceCheck } from '../face/faceCheckStore';
 import { deletePortrait } from '../identity/portrait';
 import { walletDatabaseKey, walletDatabaseName } from '../secrets/dbKey';
+import { safetyKey } from '../recovery/safetyProgress';
 import { dropWords, setAfterBackup } from '../backup/session';
 import { generateKekId } from '../secrets/envelope';
 import { journal, RecoveryPending } from './recoveryJournal';
@@ -73,7 +75,7 @@ export function replacementEnabled() {
   return process.env.EXPO_PUBLIC_ENABLE_WALLET_REPLACEMENT === '1';
 }
 
-const UNLOCK_PROMPT = 'Unlock your Assert wallet';
+const UNLOCK_PROMPT = msg("Unlock your Assert wallet");
 
 type Mode = 'load' | 'create';
 
@@ -189,7 +191,7 @@ export function repairMarker() {
   return exclusive(async () => {
     if (await deletionIntent() || await (await journal()).read() || await candidateId() ||
         await markerIdentity() !== null || !await activeGeneration()) throw new RecoveryPending();
-    const root = await checkedRoot('Check the saved wallet key');
+    const root = await checkedRoot(msg("Check the saved wallet key"));
     const identity = identityOf(root);
     const restored = await getState(RESTORED);
     const legacy = await getState(LEGACY_ROOT_KEY);
@@ -378,7 +380,7 @@ export function loadWallet(allowDegraded = false): Promise<Opened> {
 export function revealBackupPhrase(): Promise<string> {
   return exclusive(async () => {
     if (await deletionIntent() || await (await journal()).read() || await candidateId()) throw new RecoveryPending();
-    const root = await checkedRoot('Show your recovery phrase');
+    const root = await checkedRoot(msg("Show your recovery phrase"));
     const marker = await markerIdentity();
     if (marker !== '1' && identityOf(root) !== marker) throw new RecoveryPending();
     return rootKeyToPhrase(root);
@@ -446,6 +448,8 @@ async function closeSession() {
 const DELETE_INTENT = 'assert.deleteIntent';
 
 async function clearWalletState() {
+  if (await getState('assert.renewal.v1')) await (await import('./renewals')).forgetReminders();
+  await deleteVerified(safetyKey, stateOptions);
   await deleteVerified(BACKUP_CONFIRMED, stateOptions);
   await deleteVerified(PRACTICE, stateOptions);
   await deleteVerified(TRIAL_HELPER, stateOptions);
@@ -522,7 +526,7 @@ export function deleteWalletFromDevice(): Promise<void> {
       const generation = await activeGeneration();
       if (!id || !/^[a-f0-9]{16}$/.test(id) || (intent !== id &&
           (network !== chain() || !owner || (generation && owner !== generation)))) throw new RecoveryPending();
-      await checkUserForDestructive('Finish deleting this wallet from this phone');
+      await checkUserForDestructive(msg("Finish deleting this wallet from this phone"));
       await closeSession();
       await j.begin(id, 'deleting');
       return finishDelete(id);
@@ -530,7 +534,7 @@ export function deleteWalletFromDevice(): Promise<void> {
     await reconcile();
     if (intent) return;
     const generation = await activeGeneration();
-    await checkUserForDestructive('Delete your wallet from this phone');
+    await checkUserForDestructive(msg("Delete your wallet from this phone"));
     await closeSession();
     const id = generateKekId();
     await recordDelete([id, chain(), generation ?? 'none'].join(':'));
@@ -655,7 +659,7 @@ async function reconcile() {
             identityOf(legacy) !== info.identity || (marker && marker !== '1' && marker !== info.identity)) {
           throw new RecoveryPending();
         }
-        await appLevelCheck('Resume protecting this wallet');
+        await appLevelCheck(msg("Resume protecting this wallet"));
         if (legacy !== await getState(LEGACY_ROOT_KEY) || lockEpoch !== epoch) throw new RecoveryPending();
         await j.begin(orphan, 'committed');
         return reconcile();
@@ -669,7 +673,7 @@ async function reconcile() {
       }
       // An acknowledgement may be lost on either side of retirement.
       // Verify the live key before deleting any old alias.
-      const live = await checkedRoot('Finish checking this wallet');
+      const live = await checkedRoot(msg("Finish checking this wallet"));
       if (identityOf(live) !== info.identity) throw new RecoveryPending();
       if (restored || info.purpose === 'migrate' || info.purpose === 'create') {
         const name = walletDatabaseName(chain(), info.identity);
@@ -724,7 +728,7 @@ async function reconcile() {
       if (first.purpose === 'restore' ? await getState(RESTORED) !== owner : await priorUse()) throw new RecoveryPending();
     };
     await check();
-    const root = await checkedRoot('Finish checking this wallet');
+    const root = await checkedRoot(msg("Finish checking this wallet"));
     if (identityOf(root) !== owner || !await inspectDestination(walletDatabaseName(chain(), owner),
         walletDatabaseKey(root), owner, chain())) throw new RecoveryPending();
     await verifyStorage(root, owner);
@@ -742,7 +746,7 @@ async function reconcile() {
     if (!(error instanceof WalletKeyUnreadable) || info.purpose !== 'migrate') throw error;
     const legacy = await getState(LEGACY_ROOT_KEY);
     if (!legacy || identityOf(legacy) !== info.identity || info.previous || info.different) throw new RecoveryPending();
-    await appLevelCheck('Repair the saved wallet key');
+    await appLevelCheck(msg("Repair the saved wallet key"));
     await repairStage(op.id, legacy, false);
     stage = await verifyDestination(op.id);
   }
@@ -878,7 +882,7 @@ export function restoreReference(phrase?: string): Promise<Reference> {
 export function backupReference(): Promise<string> {
   return exclusive(async () => {
     if (await deletionIntent() || await (await journal()).read() || await candidateId()) throw new RecoveryPending();
-    const root = await checkedRoot('Check your wallet backup');
+    const root = await checkedRoot(msg("Check your wallet backup"));
     const identity = identityOf(root);
     const marker = await markerIdentity();
     const ready = await readyOwner();
@@ -911,7 +915,7 @@ export function restoreWallet(phrase: string, opts: { replace: boolean; file?: F
     if (different && (repair || !opts.replace || !opts.expected || !replacementEnabled())) throw new DifferentWallet(current === 'unknown');
     if (current === 'unknown') throw new RecoveryPending();
     if (repair) {
-      await appLevelCheck('Repair the saved wallet on this phone');
+      await appLevelCheck(msg("Repair the saved wallet on this phone"));
       await checkReference();
     }
     if ((repair === 'committed' || repair === 'committed-empty' || repair === 'orphan') && generation) {
@@ -953,7 +957,7 @@ export function restoreWallet(phrase: string, opts: { replace: boolean; file?: F
     }
     if (different) {
       // The public marker alone cannot authorize retiring a different key.
-      if (identityOf(await checkedRoot('Replace the wallet on this phone')) !== current) throw new RecoveryPending();
+      if (identityOf(await checkedRoot(msg("Replace the wallet on this phone"))) !== current) throw new RecoveryPending();
     }
     if (repair === 'empty' && pending) {
       // Quiesce an idle stale connection before moving the new file.
@@ -963,7 +967,7 @@ export function restoreWallet(phrase: string, opts: { replace: boolean; file?: F
     }
     if (current === identity && generation) {
       try {
-        if (identityOf(await checkedRoot('Check this wallet')) !== identity) throw new RecoveryPending();
+        if (identityOf(await checkedRoot(msg("Check this wallet"))) !== identity) throw new RecoveryPending();
         await checkReference();
         await preserve(generation);
         if (repair === 'empty') {
@@ -1073,12 +1077,12 @@ export function cancelSetup() {
     const saved = await cancellableSetup();
     if (!saved) throw new RecoveryPending();
     if (saved.prior) {
-      const root = await checkedRoot('Keep your previous wallet');
+      const root = await checkedRoot(msg("Keep your previous wallet"));
       if (identityOf(root) !== saved.prior) throw new RecoveryPending();
       const name = walletDatabaseName(chain(), saved.prior);
       if (!await inspectDestination(name, walletDatabaseKey(root), saved.prior, chain())) throw new RecoveryPending();
       await verifyStorage(root, saved.prior);
-    } else await appLevelCheck('Discard unfinished setup');
+    } else await appLevelCheck(msg("Discard unfinished setup"));
     const again = await cancellableSetup();
     if (again?.id !== saved.id || again.prior !== saved.prior || again.missing !== saved.missing || again.unused !== saved.unused) throw new RecoveryPending();
     const j = await journal();

@@ -10,6 +10,8 @@ import type { MatchVerdict } from '../face/faceEmbed';
  * Cleared when the flow finishes and whenever home is shown (flow abandoned).
  */
 export type FlowState = {
+  /** The scan started on the example card. Only used for the first-card handoff. */
+  fromSample?: boolean;
   /** Kept across chip retries so a failed read needs no rescan. */
   bacKey: BacKey | null;
   read: PassportResult | null;

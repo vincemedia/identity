@@ -1,3 +1,4 @@
+import { msg, displayDate } from '../../i18n/format';
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { usePrivateScreen } from '@/backup/usePrivateScreen';
@@ -27,7 +28,7 @@ export default function AutomaticCopies() {
       const folder = await savedFolder((await wallet.getPublicKey({ identityKey: true })).publicKey);
       return { folder, stale: !!folder && folder.generation !== await activeGeneration() };
     }).then(({ folder, stale }) => { if (live) { setSaved(folder?.saved ?? null); setPaused(stale); } },
-      () => { if (live) fail('Unlock to check your folder again.'); });
+      () => { if (live) fail(msg("Unlock to check your folder again.")); });
     return () => { live = false; focused.current = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt]));
@@ -43,7 +44,7 @@ export default function AutomaticCopies() {
       const token = await chooseFolder();
       if (focused.current) setPending(token);
     } catch {
-      if (focused.current) fail('No folder selected. Your settings haven’t changed.');
+      if (focused.current) fail(msg("No folder selected. Your settings haven’t changed."));
     } finally { running.current = false; setBusy(false); }
   }
 
@@ -57,8 +58,8 @@ export default function AutomaticCopies() {
       await changeFolder(stop ? null : pending!, session());
       setPending(undefined);
     } catch {
-      if (focused.current) fail(stop ? 'Couldn’t confirm the change. Check again.' :
-        'Couldn’t confirm a new copy. Check your folder, unlock and try again. Finish any restore first.');
+      if (focused.current) fail(stop ? msg("Couldn’t confirm the change. Check again.") :
+        msg("Couldn’t confirm a new copy. Check your folder, unlock and try again. Finish any restore first."));
     } finally {
       running.current = false;
       setBusy(false);
@@ -66,22 +67,22 @@ export default function AutomaticCopies() {
     }
   }
 
-  return <RecoveryPage title={pending ? 'Use this folder?' : 'Automatic copies'} art={<RecoveryArt scene="file" />}
-    body={pending ? 'Assert may be able to see everything in the folder you chose. Use a private folder just for Assert.'
-      : 'When you return to Identity, Assert can save changes in a new encrypted file. Older copies stay in the folder.'}
-    info={{ title: 'What gets saved?', body: 'Your ID, certificates and list of removed cards. Your 24 words stay out of the file.\n\nChoose a private folder just for Assert. Your phone may let Assert see everything in it. The storage provider can see file names and dates. Check that the folder syncs to another device.\n\nCopies pause during a restore or an unfinished request. Turning this off keeps all saved files.' }}>
-    {pending ? null : paused ? <Body>Paused · Pick your folder again after a wallet repair.</Body> : saved === null ? <Body>Off · Choose a private folder you can reach from another phone.</Body>
-      : saved ? <Body>On · Last copy checked {new Date(saved).toLocaleString()}. Check your folder on another device too.</Body> : null}
-    <Tip icon={KeyRound} title="Keep your words separate" body="Anyone with both can open your records." />
+  return <RecoveryPage title={pending ? msg("Use this folder?") : msg("Automatic copies")} art={<RecoveryArt scene="file" />}
+    body={pending ? msg("Assert may be able to see everything in the folder you chose. Use a private folder just for Assert.")
+      : msg("When you return to Identity, Assert can save changes in a new encrypted file. Older copies stay in the folder.")}
+    info={{ title: msg("What gets saved?"), body: msg("Your ID, certificates and list of removed cards. Your 24 words stay out of the file.\n\nChoose a private folder just for Assert. Your phone may let Assert see everything in it. The storage provider can see file names and dates. Check that the folder syncs to another device.\n\nCopies pause during a restore or an unfinished request. Turning this off keeps all saved files.") }}>
+    {pending ? null : paused ? <Body>{msg("Paused · Pick your folder again after a wallet repair.")}</Body> : saved === null ? <Body>{msg("Off · Choose a private folder you can reach from another phone.")}</Body>
+      : saved ? <Body>{msg("On · Last copy checked {displayDate}. Check your folder on another device too.", { displayDate: String(displayDate(saved, 'both')) })}</Body> : null}
+    <Tip icon={KeyRound} title={msg("Keep your words separate")} body={msg("Anyone with both can open your records.")} />
     {error && <Body tone="error">{error}</Body>}
     {pending ? <>
-      <Body>Save an encrypted copy here now and when your records change?</Body>
-      <Button label="Unlock and save a copy" busy={busy} onPress={() => void change()} />
-      <TextButton label="Cancel" disabled={busy} onPress={() => setPending(undefined)} />
-    </> : saved === undefined ? (error ? <TextButton label="Check again" onPress={() => { fail(''); retry(n => n + 1); }} /> : <Body>Checking…</Body>) :
+      <Body>{msg("Save an encrypted copy here now and when your records change?")}</Body>
+      <Button label={msg("Unlock and save a copy")} busy={busy} onPress={() => void change()} />
+      <TextButton label={msg("Cancel")} disabled={busy} onPress={() => setPending(undefined)} />
+    </> : saved === undefined ? (error ? <TextButton label={msg("Check again")} onPress={() => { fail(''); retry(n => n + 1); }} /> : <Body>{msg("Checking…")}</Body>) :
       <>
-        <Button label={saved ? 'Pick a folder to save again' : 'Choose a folder'} busy={busy} onPress={() => void pick()} />
-        {!!saved && <TextButton label="Turn off automatic copies" disabled={busy} onPress={() => void change(true)} />}
+        <Button label={saved ? msg("Pick a folder to save again") : msg("Choose a folder")} busy={busy} onPress={() => void pick()} />
+        {!!saved && <TextButton label={msg("Turn off automatic copies")} disabled={busy} onPress={() => void change(true)} />}
       </>}
   </RecoveryPage>;
 }

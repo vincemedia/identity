@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { useState } from 'react';
 import { RecoveryArt } from '@/recovery/RecoveryArt';
 import { fileInfo } from '@/recovery/topics';
@@ -15,9 +16,9 @@ export default function RestoreFile() {
   const [busy, setBusy] = useState(false);
   if (file) return <PhraseEntry checkOnly={false} identityFile={file} onChangeFile={() => setFile(undefined)} />;
   return (
-    <RecoveryPage guide title="Use your identity file" art={<RecoveryArt scene="file" />}
-      body="Choose your saved file, then enter your 24 words in private. You need both to get your ID and cards back."
-      primary={{ label: 'Choose identity file', busy, onPress: async () => {
+    <RecoveryPage guide title={msg("Use your identity file")} art={<RecoveryArt scene="file" />}
+      body={msg("Choose your saved file, then enter your 24 words in private. You need both to get your ID and cards back.")}
+      primary={{ label: msg("Choose identity file"), busy, onPress: async () => {
         setBusy(true);
         setError(undefined);
         try { setFile(await chooseIdentityFile()); }
@@ -26,8 +27,8 @@ export default function RestoreFile() {
       } }}>
       <Group inset={46}>
         <InfoButton rowIcon={IdCard} {...fileInfo} />
-        <InfoButton rowIcon={ShieldCheck} title="What happens next?"
-          body="Assert checks that your words match the file. You can review the records before deciding what to add." />
+        <InfoButton rowIcon={ShieldCheck} title={msg("What happens next?")}
+          body={msg("Assert checks that your words match the file. You can review the records before deciding what to add.")} />
       </Group>
       {error && <Body tone="error">{error}</Body>}
     </RecoveryPage>

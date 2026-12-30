@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/format';
 import { withWalletJob } from '@/platform/wallet';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -38,14 +39,14 @@ export default function FaceCheck() {
 
   if (!faceCheckEnabled()) {
     return (
-      <OnboardingStep icon={ScanFace} title="Face check unavailable"
-        body="You can try a face check in a test build of Assert."
-        primary={{ label: 'Go back', onPress: () => router.back() }} />
+      <OnboardingStep icon={ScanFace} title={msg("Face check unavailable")}
+        body={msg("You can try a face check in a test build of Assert.")}
+        primary={{ label: msg("Go back"), onPress: () => router.back() }} />
     );
   }
 
   async function compare(live: LivenessResult) {
-    setPhase({ kind: 'comparing', stage: 'Getting your passport photo' });
+    setPhase({ kind: 'comparing', stage: msg("Getting your passport photo") });
     try {
       const read = getFlow().read;
       await withWalletJob(async () => {
@@ -67,7 +68,7 @@ export default function FaceCheck() {
         setPhase({ kind: 'done', match: c.verdict, score: c.score });
       });
     } catch (e) {
-      setPhase({ kind: 'error', message: e instanceof Error ? e.message : 'The comparison failed.' });
+      setPhase({ kind: 'error', message: e instanceof Error ? e.message : msg("The comparison failed.") });
     } finally {
       discardFile(live.uri);
     }
@@ -84,36 +85,36 @@ export default function FaceCheck() {
 
   if (phase.kind === 'consent') {
     return (
-      <OnboardingStep icon={ScanFace} title="Try a face check"
-        body="Follow the camera prompts to compare your face with your passport photo. Your phone keeps the result and deletes the selfie after the check. The selfie stays on this phone."
-        info={{ title: 'What happens during the check?', body: 'You’ll blink, smile or turn your head. Your phone compares a picture from the last step with the photo from your passport chip. The test can make mistakes.' }}
-        primary={{ label: 'Start face check', onPress: () => setPhase({ kind: 'live' }) }}
-        secondary={{ label: 'Not now', onPress: () => router.back() }}>
-        <StatusCard status="warning" title="Test only" text="This comparison hasn’t been calibrated. It won’t change your card." />
+      <OnboardingStep icon={ScanFace} title={msg("Try a face check")}
+        body={msg("Follow the camera prompts to compare your face with your passport photo. Your phone keeps the result and deletes the selfie after the check. The selfie stays on this phone.")}
+        info={{ title: msg("What happens during the check?"), body: msg("You’ll blink, smile or turn your head. Your phone compares a picture from the last step with the photo from your passport chip. The test can make mistakes.") }}
+        primary={{ label: msg("Start face check"), onPress: () => setPhase({ kind: 'live' }) }}
+        secondary={{ label: msg("Not now"), onPress: () => router.back() }}>
+        <StatusCard status="warning" title={msg("Test only")} text={msg("This comparison hasn’t been calibrated. It won’t change your card.")} />
       </OnboardingStep>
     );
   }
 
   if (phase.kind === 'comparing') {
     return <OnboardingStep back={false} icon={ScanFace} art={<Illustration scene="check" compact />}
-      title="Comparing photos" body={phase.stage} />;
+      title={msg("Comparing photos")} body={phase.stage} />;
   }
 
-  const retry = { label: 'Try again', onPress: () => setPhase({ kind: 'consent' }) };
+  const retry = { label: msg("Try again"), onPress: () => setPhase({ kind: 'consent' }) };
   if (phase.kind === 'error') {
     return <OnboardingStep back={false} icon={ScanFace} art={<Illustration scene="paused" compact />}
-      title="Face check paused" body={phase.message}
-      primary={retry} secondary={{ label: 'Cancel', onPress: () => router.back() }} />;
+      title={msg("Face check paused")} body={phase.message}
+      primary={retry} secondary={{ label: msg("Cancel"), onPress: () => router.back() }} />;
   }
 
   const matched = phase.match === 'match';
   return (
     <OnboardingStep back={false} icon={ScanFace}
-      title={phase.match === 'inconclusive' ? 'No clear result' : FACE_OUTCOME[phase.match].title}
-      body={matched ? 'Your face matched the passport photo in this test. This result stays separate from your card.'
-        : 'Try again in even light with your whole face in view. This test doesn’t affect your certificate.'}
-      info={{ title: 'Test details', body: `You completed the camera prompts. That alone doesn’t confirm a match. Your comparison score was ${phase.score.toFixed(2)}. This test hasn’t been calibrated.` }}
-      primary={{ label: fromDocument ? 'Done' : 'Back to your passport', onPress: () => router.back() }}
+      title={phase.match === 'inconclusive' ? msg("No clear result") : FACE_OUTCOME[phase.match].title}
+      body={matched ? msg("Your face matched the passport photo in this test. This result stays separate from your card.")
+        : msg("Try again in even light with your whole face in view. This test doesn’t affect your certificate.")}
+      info={{ title: msg("Test details"), body: msg("You completed the camera prompts. That alone doesn’t confirm a match. Your comparison score was {value1}. This test hasn’t been calibrated.", { value1: String(phase.score.toFixed(2)) }) }}
+      primary={{ label: fromDocument ? msg("Done") : msg("Back to your passport"), onPress: () => router.back() }}
       secondary={matched ? undefined : retry}
     />
   );

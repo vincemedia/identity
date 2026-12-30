@@ -13,11 +13,11 @@ function seeded(seed: number) {
 }
 
 describe('buildQuiz', () => {
-  it('asks three different positions, each with its own word among three distinct choices', () => {
+  it('asks one position per group, each with its own word among three distinct choices', () => {
     for (let seed = 1; seed < 50; seed++) {
-      const quiz = buildQuiz(PHRASE, seeded(seed), LIST);
-      expect(quiz).toHaveLength(3);
-      expect(new Set(quiz.map((q) => q.index)).size).toBe(3);
+      const quiz = buildQuiz(PHRASE, { rand: seeded(seed), list: LIST });
+      expect(quiz).toHaveLength(4);
+      expect(quiz.map(q => Math.floor(q.index / 6))).toEqual([0, 1, 2, 3]);
       for (const q of quiz) {
         expect(q.answer).toBe(PHRASE[q.index]);
         expect(q.choices).toContain(q.answer);
@@ -28,11 +28,25 @@ describe('buildQuiz', () => {
 
   it('never offers another word of the phrase as a decoy', () => {
     for (let seed = 1; seed < 50; seed++) {
-      for (const q of buildQuiz(PHRASE, seeded(seed), LIST)) {
+      for (const q of buildQuiz(PHRASE, { rand: seeded(seed), list: LIST })) {
         const decoys = q.choices.filter((c) => c !== q.answer);
         for (const d of decoys) expect(PHRASE).not.toContain(d);
       }
     }
+  });
+
+  it('rechecks missed positions with new choices after reviewing or pausing', () => {
+    const initial = buildQuiz(PHRASE, { rand: seeded(123), list: LIST });
+    const positions = initial.map(q => q.index);
+    const retry = buildQuiz(PHRASE, { rand: seeded(456), list: LIST, positions });
+    expect(retry.map(q => q.index)).toEqual(positions);
+    for (const [i, q] of retry.entries()) expect(q.choices).not.toEqual(initial[i]!.choices);
+    expect(() => buildQuiz(PHRASE, { rand: seeded(1), list: LIST, positions: positions.slice(1) })).toThrow();
+    expect(() => buildQuiz(PHRASE, { rand: seeded(1), list: LIST, positions: [1, 1, 12, 21] })).toThrow();
+  });
+
+  it('keeps three distinct choices even when randomness repeats', () => {
+    for (const q of buildQuiz(PHRASE, { rand: () => 0, list: LIST })) expect(new Set(q.choices).size).toBe(3);
   });
 
   it('uses the real BIP-39 list by default', () => {
@@ -46,13 +60,16 @@ describe('answer', () => {
   const quiz: Question[] = [
     { index: 2, answer: 'apple', choices: ['apple', 'bread', 'chair'] },
     { index: 9, answer: 'delta', choices: ['eagle', 'delta', 'flute'] },
+    { index: 15, answer: 'jungle', choices: ['jungle', 'kind', 'lemon'] },
     { index: 20, answer: 'grape', choices: ['house', 'igloo', 'grape'] },
   ];
 
-  it('passes only after all three are right', () => {
+  it('passes only after all four are right', () => {
     let s = answer(quiz, START, 'apple');
     expect(s).toEqual({ step: 1, status: 'asking', wrong: null });
     s = answer(quiz, s, 'delta');
+    s = answer(quiz, s, 'jungle');
+    expect(s.status).toBe('asking');
     s = answer(quiz, s, 'grape');
     expect(s.status).toBe('passed');
   });
@@ -68,6 +85,7 @@ describe('answer', () => {
   it('fails on a wrong pick at the last question too', () => {
     let s = answer(quiz, START, 'apple');
     s = answer(quiz, s, 'delta');
+    s = answer(quiz, s, 'jungle');
     s = answer(quiz, s, 'house');
     expect(s.status).toBe('failed');
   });

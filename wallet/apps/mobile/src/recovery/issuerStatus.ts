@@ -1,14 +1,15 @@
+import { msg } from '../i18n/format';
 import type { AuthFetch } from '@bsv/sdk';
 import type { Chain } from '../config';
 import type { Certifier } from '../issuer/certifierChoice';
 
 export const issuerLabels = {
-  issued: 'No pause reported by issuer',
-  paused: 'Paused by issuer',
-  'replacement-requested': 'Paused · Replacement requested',
-  revoked: 'Cancelled by issuer',
-  replaced: 'Replaced by issuer',
-  unknown: 'Issuer status unknown',
+  issued: msg("No pause reported by issuer"),
+  paused: msg("Paused by issuer"),
+  'replacement-requested': msg("Paused · Replacement requested"),
+  revoked: msg("Cancelled by issuer"),
+  replaced: msg("Replaced by issuer"),
+  unknown: msg("Issuer status unknown"),
 } as const;
 export type IssuerState = keyof typeof issuerLabels;
 export type Action = 'check' | 'pause' | 'replace';

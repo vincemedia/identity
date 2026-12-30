@@ -1,9 +1,10 @@
+import { msg } from '../i18n/format';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { CheckStatus, DocCheck } from '@/certificate/detail';
 import { Check, ChevronRight, Minus, X } from './icons';
 
-const SPOKEN: Record<CheckStatus, string> = { pass: 'Passed', fail: 'Failed', notChecked: 'Not checked' };
+const SPOKEN: Record<CheckStatus, string> = { pass: msg("Passed"), fail: msg("Failed"), notChecked: msg("Not checked") };
 
 /** Three states, never two: a check that did not run is a muted dash, read as "Not checked", never a pass. */
 export function StatusGlyph({ status, size = 18 }: { status: CheckStatus; size?: number }) {
@@ -23,8 +24,8 @@ export function CheckRow({ check }: { check: DocCheck }) {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${check.label}: ${SPOKEN[check.status]}`}
-        accessibilityHint={open ? 'Hides what this check means' : 'Shows what this check means'}
+        accessibilityLabel={msg("{value1}: {value2}", { value1: String(check.label), value2: String(SPOKEN[check.status]) })}
+        accessibilityHint={open ? msg("Hides what this check means") : msg("Shows what this check means")}
         onPress={() => setOpen((v) => !v)}
         className="flex-row items-center gap-2 py-3 active:opacity-70"
       >

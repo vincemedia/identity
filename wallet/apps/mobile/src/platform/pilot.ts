@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { PrivateKey } from '@bsv/sdk';
 import { phraseToRootKey, rootKeyToPhrase } from 'identity-core';
 import * as device from '../../modules/assert-keystore';
@@ -24,15 +25,15 @@ export async function makeCard(a: string, b: string, live: Live) {
 export async function invitation(live: Live) {
   await guard(live);
   // Never replace an enrolled key silently, even after a lost write acknowledgement.
-  const prior = await device.getSecret(PILOT_HELPER, 'Show your helper code');
+  const prior = await device.getSecret(PILOT_HELPER, msg("Show your helper code"));
   await guard(live);
   if (!prior && await getState(PILOT_HELPER)) throw new Error();
   if (!prior) {
-    await appLevelCheck('Become a test wallet helper');
+    await appLevelCheck(msg("Become a test wallet helper"));
     await guard(live);
-    await device.putSecret(PILOT_HELPER, PrivateKey.fromRandom().toHex().padStart(64, '0'), 'protected', 'Save your helper key');
+    await device.putSecret(PILOT_HELPER, PrivateKey.fromRandom().toHex().padStart(64, '0'), 'protected', msg("Save your helper key"));
   }
-  const secret = prior ?? await device.getSecret(PILOT_HELPER, 'Check your helper key');
+  const secret = prior ?? await device.getSecret(PILOT_HELPER, msg("Check your helper key"));
   if (!secret || !live()) throw new Error();
   const id = PrivateKey.fromHex(secret).toPublicKey().toString();
   const saved = await getState(PILOT_HELPER);
@@ -43,7 +44,7 @@ export async function invitation(live: Live) {
 
 export async function forgetHelper(live: Live) {
   await guard(live);
-  await appLevelCheck('Stop helping all test wallets');
+  await appLevelCheck(msg("Stop helping all test wallets"));
   await guard(live);
   await device.deleteSecret(PILOT_HELPER);
   await deleteState(PILOT_HELPER);
@@ -51,7 +52,7 @@ export async function forgetHelper(live: Live) {
 
 export async function approve(request: string, live: Live) {
   await guard(live);
-  const secret = await device.getSecret(PILOT_HELPER, 'Approve access to this test wallet');
+  const secret = await device.getSecret(PILOT_HELPER, msg("Approve access to this test wallet"));
   if (!secret || !live()) throw new Error();
   return helpPilot(request, secret, Date.now());
 }
@@ -61,7 +62,7 @@ export async function recoverPilot(session: ReturnType<typeof askHelper>, reply:
   const active = () => live() && Date.now() < session.until;
   const empty = await restoreReference();
   if (empty.identity !== null || empty.generation || empty.repair || !active()) throw new Error();
-  await appLevelCheck('Restore this test wallet');
+  await appLevelCheck(msg("Restore this test wallet"));
   await guard(active);
   const phrase = rootKeyToPhrase(await session.recover(reply, Date.now()));
   const expected = await restoreReference(phrase);

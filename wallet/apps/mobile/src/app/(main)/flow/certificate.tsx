@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/format';
 import { serviceAuth } from '@/flow/setupCheck';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { resumePassportCertificate, certifierClaims, verifyPassport, withDid } from 'identity-core';
@@ -22,7 +23,7 @@ import { haptic } from '@/platform/haptics';
  * the flow's test read without a certifier: no network, no wallet, nothing saved.
  */
 export default function Certificate() {
-  const { read, did } = useFlowStore();
+  const { read, fromSample, did } = useFlowStore();
   const params = useLocalSearchParams<{ preview?: string }>();
   const preview = __DEV__ && params.preview === '1';
   const [issuedSerial, setSerial] = useState<string | null>(null);
@@ -52,7 +53,6 @@ export default function Certificate() {
       if (r.ok && getFlow().read === read) await keepWithCertificate(r.serial, { read, faceCheck });
       if (cancelled || getFlow().read !== read) return;
       if (r.ok) {
-        void haptic.success();
         setSerial(r.serial);
       } else {
         void haptic.error();
@@ -70,8 +70,8 @@ export default function Certificate() {
 
   if (read === null || did === null) {
     return (
-      <Screen title="Passport certificate" body="This step needs a fresh passport read."
-        footer={<TextButton label="Back to home" onPress={exitFlow} />} />
+      <Screen title={msg("Passport certificate")} body={msg("This step needs a fresh passport read.")}
+        footer={<TextButton label={msg("Back to home")} onPress={exitFlow} />} />
     );
   }
 
@@ -79,7 +79,7 @@ export default function Certificate() {
     <>
       <Stack.Screen options={{ gestureEnabled: false }} />
       {serial !== null ? (
-        <CertificateResult card={cardFromFields(certifierClaims(read))} photo={read.originalFacePhoto ?? null}>
+        <CertificateResult first={fromSample} preview={preview} card={cardFromFields(certifierClaims(read))} photo={read.originalFacePhoto ?? null}>
           <DidDetails did={did.did} issuanceTxid={did.issuanceTxid} documentTxid={did.documentTxid} serial={serial} />
         </CertificateResult>
       ) : (

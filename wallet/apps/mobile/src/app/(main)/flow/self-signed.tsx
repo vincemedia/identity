@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/format';
 import { Stack } from 'expo-router';
 import { certifierClaims, issueSelfSignedPassportCertificate, localDid, selfSignedClaims, type PassportRead } from 'identity-core';
 import { useEffect, useState } from 'react';
@@ -9,7 +10,6 @@ import { keepWithCertificate } from '@/flow/keepWithCertificate';
 import { getFlow, useFlowStore } from '@/flow/useFlowStore';
 import { cardFromFields } from '@/identity/card';
 import { withWalletJob } from '@/platform/wallet';
-import { haptic } from '@/platform/haptics';
 
 type Issued = { did: string; serial: string };
 
@@ -40,7 +40,7 @@ function issue(read: Read): Promise<Issued> {
  * goes to a verification service and nothing is put on chain.
  */
 export default function SelfSigned() {
-  const { read } = useFlowStore();
+  const { read, fromSample } = useFlowStore();
   const [issued, setIssued] = useState<Issued | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -52,10 +52,9 @@ export default function SelfSigned() {
     issue(read).then(
       (r) => {
         if (cancelled || getFlow().read !== read) return;
-        void haptic.success();
         setIssued(r);
       },
-      () => !cancelled && setError("We couldn't sign your certificate. Try again.")
+      () => !cancelled && setError(msg("We couldn't sign your certificate. Try again."))
     );
     return () => {
       cancelled = true;
@@ -64,8 +63,8 @@ export default function SelfSigned() {
 
   if (read === null) {
     return (
-      <Screen title="Self-signed certificate" body="This step needs a fresh passport read."
-        footer={<TextButton label="Back to home" onPress={exitFlow} />} />
+      <Screen title={msg("Self-signed certificate")} body={msg("This step needs a fresh passport read.")}
+        footer={<TextButton label={msg("Back to home")} onPress={exitFlow} />} />
     );
   }
 
@@ -73,7 +72,7 @@ export default function SelfSigned() {
     <>
       <Stack.Screen options={{ gestureEnabled: false }} />
       {issued !== null ? (
-        <CertificateResult card={cardFromFields({ ...certifierClaims(read), paResult: 'self-signed' })} photo={read.originalFacePhoto ?? null}>
+        <CertificateResult first={fromSample} card={cardFromFields({ ...certifierClaims(read), paResult: 'self-signed' })} photo={read.originalFacePhoto ?? null}>
           <DidDetails did={issued.did} local serial={issued.serial} />
         </CertificateResult>
       ) : (

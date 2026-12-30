@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 // Preview screens for features that do not exist yet. Plain text only: nothing here is wired to anything.
 // Adapted from prototype/components/requests and providers/provider-picker.tsx.
 
@@ -14,12 +15,12 @@ export type Preview = {
 export const PREVIEWS: readonly Preview[] = [
   {
     key: 'providers',
-    title: 'National eID providers',
+    title: msg("National eID providers"),
     summary:
-      'Not available yet. You verify with your country\'s digital ID or your bank instead of a passport chip. For now, only passports work.',
+      msg("Not available yet. You verify with your country's digital ID or your bank instead of a passport chip. For now, only passports work."),
     sketch: [
-      { heading: 'Find your scheme', lines: ['Search by name or country', 'Older names of a scheme find the current one'] },
-      { heading: 'Grouped by kind', lines: ['National eID', 'Bank', 'Accredited provider'] },
+      { heading: msg("Find your scheme"), lines: [msg("Search by name or country"), msg("Older names of a scheme find the current one")] },
+      { heading: msg("Grouped by kind"), lines: [msg("National eID"), msg("Bank"), msg("Accredited provider")] },
     ],
   },
 ];

@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 // Ported from bsv-blockchain/expo-nfc-passport-reader example/FaceLiveness.tsx (commit f5f3aea), MIT.
 import FaceDetection, { type Face } from '@react-native-ml-kit/face-detection';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -39,10 +40,10 @@ export type LivenessResult = {
 
 /** Human-readable guidance for a frame we could not judge. */
 const PROBLEM_HINTS: Record<FrameProblem, string> = {
-  'no-face': 'No face found. Put your face in the middle of the frame.',
-  'multiple-faces': 'More than one face in shot. Only you should be visible.',
-  'face-too-small': 'Move closer to the camera.',
-  'face-turned-away': 'Look towards the camera.',
+  'no-face': msg("No face found. Put your face in the middle of the frame."),
+  'multiple-faces': msg("More than one face in shot. Only you should be visible."),
+  'face-too-small': msg("Move closer to the camera."),
+  'face-turned-away': msg("Look towards the camera."),
 };
 
 /**
@@ -124,7 +125,7 @@ export function FaceLiveness({
   const [ready, setReady] = useState(false);
   const [captureAspect, setCaptureAspect] = useState<number | null>(null);
   const [frames, setFrames] = useState(0);
-  const [hint, setHint] = useState('Hold your phone at eye level.');
+  const [hint, setHint] = useState(msg("Hold your phone at eye level."));
   /** What the detector actually returned, so a stall is diagnosable rather than guessed at. */
   const [detail, setDetail] = useState('');
 
@@ -198,17 +199,17 @@ export function FaceLiveness({
       const biggest = faces[0];
       setDetail(
         `raw ${photo.width}x${photo.height} → ${normalised.width}x${normalised.height}` +
-          ` · ${faces.length} face(s)` +
+          msg(" · {value1} face(s)", { value1: String(faces.length) }) +
           (biggest
-            ? ` · box ${Math.round(biggest.frame.width)}px (${(
+            ? msg(" · box {value1}px ({value2}% of frame)", { value1: String(Math.round(biggest.frame.width)), value2: String((
                 (biggest.frame.width / Math.min(photo.width, photo.height)) *
                 100
-              ).toFixed(0)}% of frame)` +
-              ` · yaw ${fmt(biggest.rotationY)} pitch ${fmt(biggest.rotationX)}` +
-              ` · eyes ${fmt(biggest.leftEyeOpenProbability, 2)}/${fmt(
+              ).toFixed(0)) }) +
+              msg(" · yaw {value1} pitch {value2}", { value1: String(fmt(biggest.rotationY)), value2: String(fmt(biggest.rotationX)) }) +
+              msg(" · eyes {value1}/{value2} smile {value3}", { value1: String(fmt(biggest.leftEyeOpenProbability, 2)), value2: String(fmt(
                 biggest.rightEyeOpenProbability,
                 2
-              )} smile ${fmt(biggest.smilingProbability, 2)}`
+              )), value3: String(fmt(biggest.smilingProbability, 2)) })
             : '')
       );
 
@@ -228,8 +229,8 @@ export function FaceLiveness({
             });
             setProbe(
               permissive.length > 0
-                ? `probe: fast mode found ${permissive.length}: the strict options are the problem`
-                : 'probe: fast mode also found none: the image is the problem, not the options'
+                ? msg("probe: fast mode found {value1}: the strict options are the problem", { value1: String(permissive.length) })
+                : msg("probe: fast mode also found none: the image is the problem, not the options")
             );
           }
         }
@@ -243,7 +244,7 @@ export function FaceLiveness({
       const absent = missingSignal(progress.current.challenges[progress.current.index]?.kind ?? 'blink', face);
       if (absent) {
         const part = absent.startsWith('eye') ? 'eyes' : absent.startsWith('smile') ? 'smile' : 'head';
-        setHint(`Can't see your ${part} clearly. Try brighter, even light and look at the camera.`);
+        setHint(msg("Can't see your {value1} clearly. Try brighter, even light and look at the camera.", { value1: String(part) }));
         return false;
       }
 
@@ -288,7 +289,7 @@ export function FaceLiveness({
         return false;
       }
       if (!isLast) {
-        setHint('Good.');
+        setHint(msg("Good."));
         return false;
       }
 
@@ -323,7 +324,7 @@ export function FaceLiveness({
           }
         } catch (error) {
           if (!cancelled) {
-            setHint(`Camera error: ${(error as Error).message}`);
+            setHint(msg("Camera error: {value1}", { value1: String((error as Error).message) }));
           }
         }
         if (!cancelled) {
@@ -350,9 +351,9 @@ export function FaceLiveness({
   if (!permission.granted) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.centeredText}>Camera access is needed for the liveness check.</Text>
-        <Button title="Grant camera access" onPress={requestPermission} />
-        <Button title="Cancel" onPress={onCancel} />
+        <Text style={styles.centeredText}>{msg("Camera access is needed for the liveness check.")}</Text>
+        <Button title={msg("Grant camera access")} onPress={requestPermission} />
+        <Button title={msg("Cancel")} onPress={onCancel} />
       </View>
     );
   }
@@ -383,10 +384,9 @@ export function FaceLiveness({
             <View style={styles.faceGuide} />
             <View style={styles.promptBox}>
               <Text style={styles.prompt}>
-                {current ? CHALLENGE_PROMPTS[current.kind] : 'Starting…'}
+                {current ? CHALLENGE_PROMPTS[current.kind] : msg("Starting…")}
               </Text>
-              <Text style={styles.step}>
-                Step {Math.min(display.index + 1, display.challenges.length)} of{' '}
+              <Text style={styles.step}>{msg("Step ")}{Math.min(display.index + 1, display.challenges.length)}{msg(" of")}{' '}
                 {display.challenges.length}
               </Text>
               <Text style={styles.hint}>{hint}</Text>
@@ -397,16 +397,13 @@ export function FaceLiveness({
 
       <View style={styles.controls}>
         <Text style={styles.tip}>
-          {ready ? `Checking (${frames} frames)` : 'Starting camera…'}
+          {ready ? msg("Checking ({value1} frames)", { value1: String(frames) }) : msg("Starting camera…")}
         </Text>
-        <Text style={styles.diagnostic}>{detail || 'no frame analysed yet'}</Text>
+        <Text style={styles.diagnostic}>{detail || msg("no frame analysed yet")}</Text>
         {probe ? <Text style={styles.diagnostic}>{probe}</Text> : null}
-        <Text style={styles.tip}>
-          A photograph of a face cannot pass: each step needs a real change of
-          expression or pose.
-        </Text>
+        <Text style={styles.tip}>{msg("A photograph of a face cannot pass: each step needs a real change of expression or pose.")}</Text>
         <Pressable style={styles.cancel} onPress={onCancel}>
-          <Text style={styles.cancelText}>Cancel</Text>
+          <Text style={styles.cancelText}>{msg("Cancel")}</Text>
         </Pressable>
       </View>
     </SafeAreaView>

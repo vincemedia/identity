@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 // Ported from bsv-blockchain/expo-nfc-passport-reader example/liveness.ts (commit f5f3aea), MIT.
 import type { Face } from '@react-native-ml-kit/face-detection';
 
@@ -42,11 +43,11 @@ const MIN_FACE_FRACTION = 0.12;
 const MAX_RESTING_ROTATION = 25;
 
 export const CHALLENGE_PROMPTS: Record<ChallengeKind, string> = {
-  blink: 'Blink',
-  smile: 'Smile',
-  turnLeft: 'Slowly turn your head left',
-  turnRight: 'Slowly turn your head right',
-  nod: 'Tilt your head down',
+  blink: msg("Blink"),
+  smile: msg("Smile"),
+  turnLeft: msg("Slowly turn your head left"),
+  turnRight: msg("Slowly turn your head right"),
+  nod: msg("Tilt your head down"),
 };
 
 /** Why a frame was unusable, or null when it is fine to evaluate. */

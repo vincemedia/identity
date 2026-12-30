@@ -55,20 +55,20 @@ describe('backup phrase', () => {
 describe('pickConfirmationIndices', () => {
   const seq = (xs: number[]) => { let i = 0; return () => xs[i++ % xs.length] as number }
 
-  it('returns 3 distinct indices in 0..23, ascending', () => {
+  it('checks one word in each group of six', () => {
     for (let s = 0; s < 200; s++) {
       let x = s + 1
       const rand = () => { x = (x * 48271) % 2147483647; return x / 2147483647 }
       const idx = pickConfirmationIndices(rand)
-      expect(new Set(idx).size).toBe(3)
+      expect(idx.map(i => Math.floor(i / 6))).toEqual([0, 1, 2, 3])
       for (const i of idx) { expect(i).toBeGreaterThanOrEqual(0); expect(i).toBeLessThanOrEqual(23) }
       expect([...idx].sort((a, b) => a - b)).toEqual(idx)
     }
   })
 
   it('terminates with distinct indices even for a constant rand', () => {
-    expect(new Set(pickConfirmationIndices(() => 0)).size).toBe(3)
-    expect(new Set(pickConfirmationIndices(() => 0.999999)).size).toBe(3)
+    expect(new Set(pickConfirmationIndices(() => 0)).size).toBe(4)
+    expect(new Set(pickConfirmationIndices(() => 0.999999)).size).toBe(4)
   })
 
   it('stays in range if rand returns exactly 1', () => {

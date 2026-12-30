@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { TextButton } from '@/components/ui';
@@ -11,7 +12,7 @@ export function EmergencyAction({ fresh = false }: { fresh?: boolean }) {
     void walletPresent().then(value => { if (live) setPresent(value); }, () => { if (live) setPresent(undefined); });
     return () => { live = false; };
   }, []));
-  if (fresh && present === false) return <TextButton label="Start a separate wallet" onPress={() => router.push('/(onboarding)/start-over')} />;
+  if (fresh && present === false) return <TextButton label={msg("Start a separate wallet")} onPress={() => router.push('/(onboarding)/start-over')} />;
   if (fresh || !present) return null;
-  return <TextButton label="Check my cards in Recovery" onPress={() => router.dismissTo('/recovery-progress')} />;
+  return <TextButton label={msg("Check my cards in Recovery")} onPress={() => router.dismissTo('/recovery-progress')} />;
 }

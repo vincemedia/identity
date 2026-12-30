@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import * as Clipboard from 'expo-clipboard';
 import { copiedToast } from './Toast';
 import { Text, View } from 'react-native';
@@ -7,7 +8,7 @@ import { TxLink } from './TxLink';
 import { Card, Label, TextButton, Value } from './ui';
 
 /** What a self-signed certificate's DID is, wherever it is shown. */
-export const LOCAL_DID_NOTE = 'This ID was made on your phone. It isn’t on a public register.';
+export const LOCAL_DID_NOTE = msg("This ID was made on your phone. It isn’t on a public register.");
 
 /**
  * The DID a certificate is bound to, in a card: the DID itself, what kind it is (a local did:key,
@@ -34,19 +35,19 @@ export function DidDetails({
   return (
     <Card>
       <View className="gap-0.5">
-        <Label>{local === true ? 'ID on this phone' : 'Digital ID number'}</Label>
-        {did === null ? <Text textBreakStrategy="balanced" className="text-callout text-muted-foreground">Not available on this phone.</Text> : <Value>{__DEV__ ? did : did.replace(/^did:(bsv|key):/, '')}</Value>}
+        <Label>{local === true ? msg("ID on this phone") : msg("Digital ID number")}</Label>
+        {did === null ? <Text textBreakStrategy="balanced" className="text-callout text-muted-foreground">{msg("Not available on this phone.")}</Text> : <Value>{__DEV__ ? did : did.replace(/^did:(bsv|key):/, '')}</Value>}
         {note !== null && <Text className="text-caption text-muted-foreground">{note}</Text>}
-        {did && !__DEV__ && <TextButton label="Copy full ID" onPress={async () => {
+        {did && !__DEV__ && <TextButton label={msg("Copy full ID")} onPress={async () => {
           await Clipboard.setStringAsync(did);
-          copiedToast('Full ID copied');
+          copiedToast(msg("Full ID copied"));
         }} />}
-        {__DEV__ && issuanceTxid != null && <TxLink label="Created" txid={issuanceTxid} />}
-        {__DEV__ && documentTxid != null && <TxLink label="Published" txid={documentTxid} />}
+        {__DEV__ && issuanceTxid != null && <TxLink label={msg("Created")} txid={issuanceTxid} />}
+        {__DEV__ && documentTxid != null && <TxLink label={msg("Published")} txid={documentTxid} />}
       </View>
       {serial !== undefined && (
         <View className="gap-0.5">
-          <Label>Serial number</Label>
+          <Label>{msg("Serial number")}</Label>
           <Value small>{serial}</Value>
         </View>
       )}

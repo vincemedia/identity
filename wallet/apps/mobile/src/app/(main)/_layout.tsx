@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { Redirect, Stack, router, useSegments } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, StatusBar, Text, useColorScheme, View } from 'react-native';
@@ -78,18 +79,16 @@ export default function MainLayout() {
 
   if (failed && deleting) return (
     <OnboardingStep icon={Trash2} back={false} art={<Illustration scene="paused" compact />}
-      title={confirm ? 'Finish deleting this wallet?' : 'Deletion paused'}
+      title={confirm ? msg("Finish deleting this wallet?") : msg("Deletion paused")}
       body={confirm
-        ? 'This erases the remaining wallet keys and records from this phone. You’ll need your 24 words for the key and a saved file for your ID and cards.'
-        : 'You asked to delete this wallet. Some data may still be on this phone. Review what will be removed before continuing.'}
+        ? msg("This erases the remaining wallet keys and records from this phone. You’ll need your 24 words for the key and a saved file for your ID and cards.")
+        : msg("You asked to delete this wallet. Some data may still be on this phone. Review what will be removed before continuing.")}
       inlineActions={confirm}
       primary={confirm
-        ? { label: 'Delete remaining data', variant: 'destructive', busy, onPress: () => void finishDeletion() }
-        : { label: 'Review deletion', onPress: () => setConfirm(true) }}
-      secondary={confirm ? { label: 'Back to review', disabled: busy, onPress: () => setConfirm(false) } : undefined}>
-      {deleteFailed && <Text accessibilityRole="alert" className="text-center text-body text-destructive">
-        Couldn’t finish deleting. Keep Assert installed and try again.
-      </Text>}
+        ? { label: msg("Delete remaining data"), variant: 'destructive', busy, onPress: () => void finishDeletion() }
+        : { label: msg("Review deletion"), onPress: () => setConfirm(true) }}
+      secondary={confirm ? { label: msg("Back to review"), disabled: busy, onPress: () => setConfirm(false) } : undefined}>
+      {deleteFailed && <Text accessibilityRole="alert" className="text-center text-body text-destructive">{msg("Couldn’t finish deleting. Keep Assert installed and try again.")}</Text>}
     </OnboardingStep>
   );
   function retry() {
@@ -111,13 +110,13 @@ export default function MainLayout() {
   );
   const help = () => router.push('/(onboarding)/unlock-help');
   if (failed || (present === null && attempt > 0 && !deleting)) {
-    const review = { label: 'Review setup', onPress: () => setConfirm(true) };
+    const review = { label: msg("Review setup"), onPress: () => setConfirm(true) };
     return (
       <SetupPausedScreen
         busy={!failed || busy}
         onCheck={retry}
-        secondary={canRepair ? { label: 'Repair with my 24 words', onPress: () => router.push('/(onboarding)/restore') }
-          : canCancel ? review : { label: 'Recovery options', onPress: help }}
+        secondary={canRepair ? { label: msg("Repair with my 24 words"), onPress: () => router.push('/(onboarding)/restore') }
+          : canCancel ? review : { label: msg("Recovery options"), onPress: help }}
       >
         {failed && canRepair && canCancel && <TextButton {...review} disabled={busy} />}
       </SetupPausedScreen>
@@ -149,7 +148,7 @@ export default function MainLayout() {
       <PrivacyCover />
       <Modal visible={locked && segments[0] === '(main)'} onRequestClose={() => {}}>
         {unlockPaused
-          ? <SetupPausedScreen retryOnly busy={busy} onCheck={unlock} secondary={{ label: 'Recovery options', onPress: help }} />
+          ? <SetupPausedScreen retryOnly busy={busy} onCheck={unlock} secondary={{ label: msg("Recovery options"), onPress: help }} />
           : <UnlockScreen busy={busy} message={message} onUnlock={unlock} onHelp={help} />}
       </Modal>
     </View>

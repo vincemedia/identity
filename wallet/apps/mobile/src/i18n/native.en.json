@@ -1,0 +1,5 @@
+{
+  "NFCReaderUsageDescription": "Assert reads your passport chip to check it was issued by your country.",
+  "NSCameraUsageDescription": "Assert uses the camera to read your passport and scan wallet comparison and practice codes.",
+  "NSFaceIDUsageDescription": "Assert uses Face ID to unlock your wallet."
+}

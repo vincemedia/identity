@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { Directory } from 'expo-file-system';
 import { Platform } from 'react-native';
 import { bookmarkFolder, saveBackup } from '../../modules/assert-keystore';
@@ -29,7 +30,7 @@ function complete(snapshot: Awaited<ReturnType<typeof currentRecords>>) {
 }
 
 export function changeFolder(token: string | null, live: () => boolean) {
-  return withIdentityRecords(token ? 'Allow automatic encrypted copies' : 'Stop automatic copies', live, async (wallet, _db, active) => {
+  return withIdentityRecords(token ? msg("Allow automatic encrypted copies") : msg("Stop automatic copies"), live, async (wallet, _db, active) => {
     const subject = (await wallet.getPublicKey({ identityKey: true })).publicKey;
     if (!active()) throw new Error();
     if (!token) return setFolder(subject, null);

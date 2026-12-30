@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { Directory, File } from 'expo-file-system';
 import { IdentityFileError, MAX_FILE_BYTES, parseFile } from './identityFile';
 
@@ -45,17 +46,17 @@ export function takeFile() {
 export function fileMessage(e: unknown) {
   if (e instanceof IdentityFileError) {
     switch (e.reason) {
-      case 'conflict': return 'Some records disagree. Nothing can be merged safely. Keep both copies and ask the issuer to check the original request.';
-      case 'heldRemoval': return 'A backup marks a card on this phone as removed. Open the identity file to review it. Your card is still here.';
-      case 'removed': return 'All certificates in this file were previously removed. They’ll stay removed.';
-      case 'differentId': return 'These records belong to a different digital ID. Keep both files and check your old phone.';
-      case 'review': return 'The records changed after your preview. Reopen this file to check the changes.';
-      case 'empty': return 'There are no digital ID records or passport certificates to save yet. Keep your 24 words safe.';
-      case 'history': return 'Your ID history needs a check. Keep both copies. Try the original identity file or contact your issuer.';
-      case 'limit': return 'Choose a readable Assert identity file up to 512 KB.';
-      case 'invalid': return 'We couldn’t verify the file. Check the original copy, wallet and network. Keep both phones.';
-      case 'changed': return 'The phone locked or the screen closed. Check recovery progress and try again.';
+      case 'conflict': return msg("Some records disagree. Nothing can be merged safely. Keep both copies and ask the issuer to check the original request.");
+      case 'heldRemoval': return msg("A backup marks a card on this phone as removed. Open the identity file to review it. Your card is still here.");
+      case 'removed': return msg("All certificates in this file were previously removed. They’ll stay removed.");
+      case 'differentId': return msg("These records belong to a different digital ID. Keep both files and check your old phone.");
+      case 'review': return msg("The records changed after your preview. Reopen this file to check the changes.");
+      case 'empty': return msg("There are no digital ID records or passport certificates to save yet. Keep your 24 words safe.");
+      case 'history': return msg("Your ID history needs a check. Keep both copies. Try the original identity file or contact your issuer.");
+      case 'limit': return msg("Choose a readable Assert identity file up to 512 KB.");
+      case 'invalid': return msg("We couldn’t verify the file. Check the original copy, wallet and network. Keep both phones.");
+      case 'changed': return msg("The phone locked or the screen closed. Check recovery progress and try again.");
     }
   }
-  return 'Couldn’t open this file. Try a local copy from the original phone.';
+  return msg("Couldn’t open this file. Try a local copy from the original phone.");
 }

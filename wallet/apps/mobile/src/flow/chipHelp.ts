@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 /*
  * Copy for reading the chip: how to hold the phone, and what to do after each kind of failure.
  * After the UK Home Office's scan-chip pattern and the GOV.UK ID Check app (close the passport,
@@ -21,11 +22,11 @@ export type ReaderCode =
 
 export function holdTips(os: 'ios' | 'android' | string): string[] {
   return [
-    'Close your passport and take your phone out of its case.',
+    msg("Close your passport and take your phone out of its case."),
     os === 'ios'
-      ? 'Hold the top of your iPhone flat against the front cover, about halfway down.'
-      : 'Lay the back of your phone flat on the front cover, its middle over the middle of the passport.',
-    'Keep both still until reading finishes. It takes a few seconds.',
+      ? msg("Hold the top of your iPhone flat against the front cover, about halfway down.")
+      : msg("Lay the back of your phone flat on the front cover, its middle over the middle of the passport."),
+    msg("Keep both still until reading finishes. It takes a few seconds."),
   ];
 }
 
@@ -33,20 +34,20 @@ export function holdTips(os: 'ios' | 'android' | string): string[] {
 export function failureHelp(code: ReaderCode, os: 'ios' | 'android' | string): string | null {
   switch (code) {
     case 'TAG_LOST':
-      return 'Move back to the spot where the phone found the chip. Hold it flat and still until reading finishes.';
+      return msg("Move back to the spot where the phone found the chip. Hold it flat and still until reading finishes.");
     case 'TIMEOUT':
       return os === 'ios'
-        ? 'Move the top of your iPhone slowly over the cover until it finds the chip.'
-        : 'Move your phone slowly over the cover until it finds the chip. On some phones the reader is nearer the top.';
+        ? msg("Move the top of your iPhone slowly over the cover until it finds the chip.")
+        : msg("Move your phone slowly over the cover until it finds the chip. On some phones the reader is nearer the top.");
     case 'INVALID_MRZ_KEY':
     case 'INVALID_BAC_KEY':
-      return 'The chip opens with the details from your photo page. Scan the page again, or check the details if you typed them.';
+      return msg("The chip opens with the details from your photo page. Scan the page again, or check the details if you typed them.");
     case 'NFC_DISABLED':
-      return 'Turn on NFC in your phone’s settings, then come back here.';
+      return msg("Turn on NFC in your phone’s settings, then come back here.");
     case 'NFC_UNSUPPORTED':
-      return 'Reading a passport chip needs a phone that can do it. Most recent phones can.';
+      return msg("Reading a passport chip needs a phone that can do it. Most recent phones can.");
     case 'PA_FAILED':
-      return "The chip's data didn't pass the signature check on this phone.";
+      return msg("The chip's data didn't pass the signature check on this phone.");
     case 'USER_CANCELED':
     case 'BUSY':
     case 'READ_FAILED':

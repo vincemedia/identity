@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { InfoButton } from '@/components/InfoButton';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -47,7 +48,7 @@ export default function CertifierScreen() {
     const identityKey = await fetchCertifierKey(address);
     setBusy(false);
     if (identityKey === null) {
-      setError(`No certifier answered at ${new URL(address).host}. Check it's running, the tunnel is up and the address is right.`);
+      setError(msg("No certifier answered at {value1}. Check it's running, the tunnel is up and the address is right.", { value1: String(new URL(address).host) }));
       return;
     }
     const next = { url: address, identityKey };
@@ -56,12 +57,12 @@ export default function CertifierScreen() {
       return;
     }
     Alert.alert(
-      'Use this certifier?',
-      `${certifierLabel(next)} reports the identity key:\n\n${identityKey}\n\nCheck it matches the key the certifier logged when it started (server.started).`,
+      msg("Use this certifier?"),
+      msg("{value1} reports the identity key:\n\n{value2}\n\nCheck it matches the key the certifier logged when it started (server.started).", { value1: String(certifierLabel(next)), value2: String(identityKey) }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: msg("Cancel"), style: 'cancel' },
         {
-          text: 'Use it',
+          text: msg("Use it"),
           onPress: () => {
             void saveCertifier(next).then(() => router.back());
           },
@@ -71,12 +72,12 @@ export default function CertifierScreen() {
   };
 
   return (
-    <Screen back title="Certifier"
-      body="Choose who checks your passport. With “None”, your phone signs the certificate and keeps your details here.">
+    <Screen back title={msg("Certifier")}
+      body={msg("Choose who checks your passport. With “None”, your phone signs the certificate and keeps your details here.")}>
       <Segmented
         options={[
-          { value: 'none', label: 'None' },
-          { value: 'certifier', label: 'My certifier' },
+          { value: 'none', label: msg("None") },
+          { value: 'certifier', label: msg("My certifier") },
         ]}
         value={kind}
         onChange={(v) => {
@@ -88,7 +89,7 @@ export default function CertifierScreen() {
       {kind === 'certifier' && (
         <View className="gap-2">
           <Field
-            label="Certifier address"
+            label={msg("Certifier address")}
             value={url}
             onChangeText={(v) => {
               setUrl(v);
@@ -100,16 +101,14 @@ export default function CertifierScreen() {
             keyboardType="url"
             inputMode="url"
           />
-          <Body tone="muted">
-            This service receives your passport details. Only use your own service on the test network. Keep the connection encrypted all the way to your computer.
-          </Body>
-          <InfoButton showTitle title="How to connect safely" body="Use a public HTTPS address. If you use a tunnel, make sure HTTPS ends on your own machine. Anyone who decrypts traffic along the way could read your passport details. Check the identity key against your server’s startup log before saving." />
+          <Body tone="muted">{msg("This service receives your passport details. Only use your own service on the test network. Keep the connection encrypted all the way to your computer.")}</Body>
+          <InfoButton showTitle title={msg("How to connect safely")} body={msg("Use a public HTTPS address. If you use a tunnel, make sure HTTPS ends on your own machine. Anyone who decrypts traffic along the way could read your passport details. Check the identity key against your server’s startup log before saving.")} />
         </View>
       )}
 
       {error !== null && <Body tone="error">{error}</Body>}
 
-      <Button label="Save" onPress={() => void save()} busy={busy} disabled={current === undefined} />
+      <Button label={msg("Save")} onPress={() => void save()} busy={busy} disabled={current === undefined} />
     </Screen>
   );
 }

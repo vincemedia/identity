@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 /**
  * What the document screen shows for one certificate, after the prototype's
  * components/result/assertion-result.tsx: the level and what it rests on, the document's
@@ -26,92 +27,92 @@ export type DocCheck = {
 type Fields = Record<string, string | undefined>;
 
 function expiryCheck(f: Fields, today: Date): DocCheck {
-  const label = 'Not expired';
+  const label = msg("Not expired");
   const shown = f.documentExpiry ? formatDocDate(f.documentExpiry) : null;
   if (shown === null || f.documentExpiry === undefined) {
-    return { label, status: 'notChecked', detail: 'The certificate has no date of expiry to check.' };
+    return { label, status: 'notChecked', detail: msg("The certificate has no date of expiry to check.") };
   }
   // A passport is valid through its date of expiry.
   return f.documentExpiry >= isoDate(today)
-    ? { label, status: 'pass', detail: `The date of expiry, ${shown}, is still to come.` }
-    : { label, status: 'fail', detail: `The passport expired on ${shown}. Scan a current passport for a new certificate.` };
+    ? { label, status: 'pass', detail: msg("The date of expiry, {value1}, is still to come.", { value1: String(shown) }) }
+    : { label, status: 'fail', detail: msg("The passport expired on {value1}. Scan a current passport for a new certificate.", { value1: String(shown) }) };
 }
 
 export function documentChecks(f: Fields, today: Date): { optical: DocCheck[]; chip: DocCheck[] } {
   const self = isSelfSigned(f);
   const optical: DocCheck[] = [
     {
-      label: 'Document type',
+      label: msg("Document type"),
       status: 'notChecked',
-      detail: "The page layout isn't checked. The camera only looks for the two code lines, and the details come from the chip.",
+      detail: msg("The page layout isn't checked. The camera only looks for the two code lines, and the details come from the chip."),
     },
     {
-      label: 'Text fields',
+      label: msg("Text fields"),
       status: 'notChecked',
-      detail: "The printed fields aren't compared with the code lines. The details on this screen come from the chip.",
+      detail: msg("The printed fields aren't compared with the code lines. The details on this screen come from the chip."),
     },
     {
-      label: 'Image quality',
+      label: msg("Image quality"),
       status: 'notChecked',
-      detail: "The photo of the page is only used to find the code lines, then deleted. Its quality isn't judged.",
+      detail: msg("The photo of the page is only used to find the code lines, then deleted. Its quality isn't judged."),
     },
     {
-      label: 'Authenticity',
+      label: msg("Authenticity"),
       status: 'notChecked',
-      detail: 'Checking printed security features needs infrared and ultraviolet light, which a phone camera does not have.',
+      detail: msg("Checking printed security features needs infrared and ultraviolet light, which a phone camera does not have."),
     },
     {
-      label: 'Visible digital seal',
+      label: msg("Visible digital seal"),
       status: 'notChecked',
-      detail: 'Passports do not carry a visible digital seal, so there was nothing to check.',
+      detail: msg("Passports do not carry a visible digital seal, so there was nothing to check."),
     },
     expiryCheck(f, today),
   ];
   const chip: DocCheck[] = [
     {
-      label: 'Basic access control',
+      label: msg("Basic access control"),
       code: 'BAC',
       status: 'pass',
       detail:
-        "The key made from the code lines opened the chip, which shows the chip belongs to this photo page. The chip may have used PACE for this instead; this phone's reader doesn't say which.",
+        msg("The key made from the code lines opened the chip, which shows the chip belongs to this photo page. The chip may have used PACE for this instead; this phone's reader doesn't say which."),
     },
     {
-      label: 'Password authenticated connection establishment',
+      label: msg("Password authenticated connection establishment"),
       code: 'PACE',
       status: 'notChecked',
-      detail: "The newer way to open a chip. This phone's reader doesn't report whether it was used, so it isn't counted.",
+      detail: msg("The newer way to open a chip. This phone's reader doesn't report whether it was used, so it isn't counted."),
     },
     {
-      label: 'Chip authentication',
+      label: msg("Chip authentication"),
       code: 'CA',
       status: 'notChecked',
-      detail: "Not relied on. A result the phone saw for itself can't be shown to anyone else, so a copied chip would not be noticed.",
+      detail: msg("Not relied on. A result the phone saw for itself can't be shown to anyone else, so a copied chip would not be noticed."),
     },
     {
-      label: 'Terminal authentication',
+      label: msg("Terminal authentication"),
       code: 'TA',
       status: 'notChecked',
-      detail: 'Terminal authentication unlocks fingerprints, which this app never asks for and is not authorised to read.',
+      detail: msg("Terminal authentication unlocks fingerprints, which this app never asks for and is not authorised to read."),
     },
     {
-      label: 'Active authentication',
+      label: msg("Active authentication"),
       code: 'AA',
       status: 'notChecked',
-      detail: 'Not run yet. It would have the chip sign a fresh challenge, proving it is the original chip and not a copy.',
+      detail: msg("Not run yet. It would have the chip sign a fresh challenge, proving it is the original chip and not a copy."),
     },
     self
       ? {
-          label: 'Passport data checked',
+          label: msg("Passport data checked"),
           code: 'PA',
           status: 'notChecked',
-          detail: "No verification service checked the chip's signature. You signed this certificate yourself from what the chip returned.",
+          detail: msg("No verification service checked the chip's signature. You signed this certificate yourself from what the chip returned."),
         }
       : {
-          label: 'Passport data checked',
+          label: msg("Passport data checked"),
           code: 'PA',
           status: 'pass',
           detail:
-            'The country that issued this passport signed its contents, and the verification service checked that signature against the data read from the chip.',
+            msg("The country that issued this passport signed its contents, and the verification service checked that signature against the data read from the chip."),
         },
   ];
   return { optical, chip };
@@ -129,12 +130,12 @@ export type LevelSummary = {
 export function levelSummary(f: Fields, issuerUnchecked = false): LevelSummary {
   const card = cardFromFields(f);
   const common = {
-    evidence: `Evidence: ${f.issuingState ? card.document : 'a passport'}.`,
-    goodUntil: card.goodUntil === null ? null : `Good until ${card.goodUntil}, when the document expires.`,
+    evidence: msg("Evidence: {value1}.", { value1: String(f.issuingState ? card.document : 'a passport') }),
+    goodUntil: card.goodUntil === null ? null : msg("Good until {value1}, when the document expires.", { value1: String(card.goodUntil) }),
   };
   if (issuerUnchecked) return {
     ...common, level: null, title: UNCHECKED_ISSUER.name, meaning: UNCHECKED_ISSUER.meaning,
-    evidence: 'These details come from the saved certificate.',
+    evidence: msg("These details come from the saved certificate."),
   };
   return card.selfSigned
     ? { title: SELF_SIGNED.name, level: null, meaning: SELF_SIGNED.meaning, ...common }
@@ -156,21 +157,21 @@ export function documentCells(f: Fields): DocCell[] {
     return shown === null ? [] : [{ label, value: shown }];
   };
   return [
-    { label: 'Type', value: 'Passport' },
-    ...place('Issuing state', f.issuingState),
-    ...text('Surname', f.surname),
-    ...text('Given names', f.givenNames),
-    ...date('Date of birth', f.birthDate),
-    ...date('Date of expiry', f.documentExpiry),
-    ...place('Nationality', f.nationality),
+    { label: msg("Type"), value: msg("Passport") },
+    ...place(msg("Issuing state"), f.issuingState),
+    ...text(msg("Surname"), f.surname),
+    ...text(msg("Given names"), f.givenNames),
+    ...date(msg("Date of birth"), f.birthDate),
+    ...date(msg("Date of expiry"), f.documentExpiry),
+    ...place(msg("Nationality"), f.nationality),
   ];
 }
 
 /** How each face match verdict reads, wherever it is shown. */
 export const FACE_OUTCOME: Record<MatchVerdict, { status: CheckStatus; title: string; text: string }> = {
-  match: { status: 'pass', title: 'It matches', text: 'Your face matched your passport photo.' },
-  'no-match': { status: 'fail', title: "It doesn't match", text: "Your face didn't match your passport photo." },
-  inconclusive: { status: 'notChecked', title: 'Inconclusive', text: 'Inconclusive: the score fell between a match and no match.' },
+  match: { status: 'pass', title: msg("It matches"), text: msg("Your face matched your passport photo.") },
+  'no-match': { status: 'fail', title: msg("It doesn't match"), text: msg("Your face didn't match your passport photo.") },
+  inconclusive: { status: 'notChecked', title: msg("Inconclusive"), text: msg("Inconclusive: the score fell between a match and no match.") },
 };
 
 /**
@@ -181,17 +182,17 @@ export const FACE_OUTCOME: Record<MatchVerdict, { status: CheckStatus; title: st
 export function faceChecks(rec: FaceCheckRecord | null): DocCheck[] {
   if (rec === null) {
     return [
-      { label: 'Liveness check', status: 'notChecked', detail: 'Not run. The optional face check asks you to blink, smile or turn your head, to show a live face rather than a photo.' },
-      { label: 'Face matching', status: 'notChecked', detail: "Not run. The optional face check compares your face with your passport photo, on this phone." },
+      { label: msg("Liveness check"), status: 'notChecked', detail: msg("Not run. The optional face check asks you to blink, smile or turn your head, to show a live face rather than a photo.") },
+      { label: msg("Face matching"), status: 'notChecked', detail: msg("Not run. The optional face check compares your face with your passport photo, on this phone.") },
     ];
   }
   const when = formatDocDate(rec.checkedAt) ?? rec.checkedAt;
-  const against = rec.source === 'flow' ? "the photo from your passport's chip" : 'the passport photo kept on this phone';
-  const score = `Score ${rec.score.toFixed(2)}, checked on this phone on ${when}, against ${against}.`;
+  const against = rec.source === 'flow' ? msg("the photo from your passport's chip") : msg("the passport photo kept on this phone");
+  const score = msg("Score {value1}, checked on this phone on {value2}, against {value3}.", { value1: String(rec.score.toFixed(2)), value2: String(when), value3: String(against) });
   const outcome = FACE_OUTCOME[rec.match];
-  const match: DocCheck = { label: 'Face matching', status: outcome.status, detail: `${outcome.text} ${score}` };
+  const match: DocCheck = { label: msg("Face matching"), status: outcome.status, detail: msg("{value1} {value2}", { value1: String(outcome.text), value2: String(score) }) };
   return [
-    { label: 'Liveness check', status: 'pass', detail: `A live face completed the challenges, on this phone on ${when}, and the face compared was taken during the last one. A test check: a photo shown before the challenges isn't the one compared, but it doesn't rule out a photo swapped in during them, a replayed video or a mask.` },
+    { label: msg("Liveness check"), status: 'pass', detail: msg("A live face completed the challenges, on this phone on {value1}, and the face compared was taken during the last one. A test check: a photo shown before the challenges isn't the one compared, but it doesn't rule out a photo swapped in during them, a replayed video or a mask.", { value1: String(when) }) },
     match,
   ];
 }

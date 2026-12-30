@@ -1,14 +1,15 @@
+import { msg } from '../i18n/format';
 import { activeDidStorage, withWalletSession } from '@/platform/wallet';
 
 const key = 'assert.sharing.v1';
 export const labels = {
-  age: 'Practice · Age only',
-  extra: 'Practice · Age and nationality',
-  declined: 'Practice · Declined',
-  approved: 'Card check approved',
-  uncertain: 'Card check · Delivery unknown',
-  refused: 'Card check declined',
-  received: 'Card status confirmed by issuer',
+  age: msg("Practice · Age only"),
+  extra: msg("Practice · Age and nationality"),
+  declined: msg("Practice · Declined"),
+  approved: msg("Card check approved"),
+  uncertain: msg("Card check · Delivery unknown"),
+  refused: msg("Card check declined"),
+  received: msg("Card status confirmed by issuer"),
 };
 export type Decision = keyof typeof labels;
 type Receipt = { at: number; decision: Decision; code?: string };

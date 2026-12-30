@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { TextButton } from '@/components/ui';
@@ -10,9 +11,11 @@ export function WordTimeout({ hide, deadline, onExtend }: { hide: () => void; de
   const [warnedAt, setWarnedAt] = useState<number>();
   const warning = warnedAt === (deadline ?? interval);
   const reset = useRef(hide);
+  const end = useRef(0);
   useEffect(() => { reset.current = hide; }, [hide]);
   useEffect(() => {
-    const remaining = deadline === undefined ? 120_000 : deadline - Date.now();
+    end.current = deadline ?? Date.now() + 120_000;
+    const remaining = end.current - Date.now();
     const warn = setTimeout(() => setWarnedAt(deadline ?? interval), Math.max(0, remaining - 30_000));
     const expire = setTimeout(() => {
       dropWords();
@@ -23,14 +26,13 @@ export function WordTimeout({ hide, deadline, onExtend }: { hide: () => void; de
       clearTimeout(expire);
     };
   }, [interval, deadline]);
+  if (!warning) return null;
   return (
     <View className="items-center">
-      <Text accessibilityLiveRegion="polite" accessibilityRole={warning ? 'alert' : 'text'}
-        className="text-center text-footnote text-muted-foreground">
-        {warning ? 'Less than 30 seconds left. Extend to keep your place.' : 'For privacy, this clears after two minutes.'}
-      </Text>
-      <TextButton tone={warning ? 'link' : 'quiet'} label="Add two minutes" onPress={() => {
-        if (deadline !== undefined && Date.now() >= deadline) return;
+      <Text accessibilityLiveRegion="polite" accessibilityRole="alert"
+        className="text-center text-footnote text-muted-foreground">{msg("Your words will hide soon.")}</Text>
+      <TextButton label={msg("I need more time")} onPress={() => {
+        if (Date.now() >= end.current) return;
         onExtend?.();
         extend(n => n + 1);
       }} />

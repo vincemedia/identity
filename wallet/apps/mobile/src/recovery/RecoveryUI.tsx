@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { router, useFocusEffect } from 'expo-router';
 import { type ReactNode, useCallback } from 'react';
 import { BackHandler, I18nManager, Pressable, Text, View } from 'react-native';
@@ -54,7 +55,7 @@ export function RecoveryPage({
         <>
           {headerEnd}
           {practice && (
-            <Text className="shrink rounded-full bg-bolt/10 px-3 py-1.5 text-footnote font-semibold text-bolt">Practice only</Text>
+            <Text className="shrink rounded-full bg-bolt/10 px-3 py-1.5 text-footnote font-semibold text-bolt">{msg("Practice only")}</Text>
           )}
           {info && <InfoButton {...info} />}
         </>

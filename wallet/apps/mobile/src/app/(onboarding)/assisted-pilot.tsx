@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { Directory, File } from 'expo-file-system';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -40,7 +41,7 @@ function Pilot() {
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => {
     if (!until) return;
-    const timer = setTimeout(() => { reset(); fail('Code expired. Try again with both phones together.'); }, Math.max(0, until - Date.now()));
+    const timer = setTimeout(() => { reset(); fail(msg("Code expired. Try again with both phones together.")); }, Math.max(0, until - Date.now()));
     return () => clearTimeout(timer);
   }, [until]);
 
@@ -59,20 +60,20 @@ function Pilot() {
     } catch {
       if (live() || (picker && mounted.current)) {
         reset();
-        fail(stage.page === 'restore' ? 'Restore wasn’t confirmed. Reopen Assert to check setup. Use an empty phone with a screen lock.'
-          : 'Check your screen lock, card and helper codes. Use separate phones and try again.');
+        fail(stage.page === 'restore' ? msg("Restore wasn’t confirmed. Reopen Assert to check setup. Use an empty phone with a screen lock.")
+          : msg("Check your screen lock, card and helper codes. Use separate phones and try again."));
       }
     } finally { running.current = false; setBusy(false); }
   }
-  const common = { back: reset, secondary: { label: 'Cancel', onPress: reset, disabled: busy } };
-  if (stage.page === 'start') return <RecoveryPage title="Test wallet recovery" art={<RecoveryArt scene="helpers" />}
-    body="For test wallets only. A copy of the card and one helper can open your wallet. Keep the card away from both helpers."
-    info={{ title: 'Before you start', body: 'Save your words first. Meet two people you trust. Keep a separate identity file for your records.\n\nThis pilot hasn’t had an independent review. Don’t use real IDs or funds. Making another card won’t cancel an older one. Deleting a helper key stops that phone helping everyone.' }}>
+  const common = { back: reset, secondary: { label: msg("Cancel"), onPress: reset, disabled: busy } };
+  if (stage.page === 'start') return <RecoveryPage title={msg("Test wallet recovery")} art={<RecoveryArt scene="helpers" />}
+    body={msg("For test wallets only. A copy of the card and one helper can open your wallet. Keep the card away from both helpers.")}
+    info={{ title: msg("Before you start"), body: msg("Save your words first. Meet two people you trust. Keep a separate identity file for your records.\n\nThis pilot hasn’t had an independent review. Don’t use real IDs or funds. Making another card won’t cancel an older one. Deleting a helper key stops that phone helping everyone.") }}>
     {error && <Body tone="error">{error}</Body>}
-    {busy ? <Body>Checking…</Body> : <>
-      <Group title="My test wallet">
-        <Choice icon={UsersRound} title="Set up two helpers" onPress={() => show({ page: 'pair' })} />
-        <Choice icon={CreditCard} title="Use my card" detail="Restore on an empty phone" onPress={() => void run(async () => {
+    {busy ? <Body>{msg("Checking…")}</Body> : <>
+      <Group title={msg("My test wallet")}>
+        <Choice icon={UsersRound} title={msg("Set up two helpers")} onPress={() => show({ page: 'pair' })} />
+        <Choice icon={CreditCard} title={msg("Use my card")} detail={msg("Restore on an empty phone")} onPress={() => void run(async () => {
           const picked = await File.pickFileAsync({});
           if (picked.canceled) return { page: 'start' };
           if (!picked.result.size || picked.result.size > 4096) throw new Error();
@@ -81,26 +82,26 @@ function Pilot() {
           return { page: 'choose', card };
         }, true)} />
       </Group>
-      <Group title="I’m helping">
-        <Choice icon={HandHeart} title="Show my helper code" onPress={() => void run(async live => {
+      <Group title={msg("I’m helping")}>
+        <Choice icon={HandHeart} title={msg("Show my helper code")} onPress={() => void run(async live => {
           const raw = await invitation(live);
           return { page: 'invite', raw, until: readInvite(raw, Date.now()).until };
         })} />
-        <Choice icon={ScanLine} title="Review a request" onPress={() => show({ page: 'scan' })} />
+        <Choice icon={ScanLine} title={msg("Review a request")} onPress={() => show({ page: 'scan' })} />
       </Group>
-      <TextButton label="Stop helping" onPress={() => show({ page: 'forget' })} />
+      <TextButton label={msg("Stop helping")} onPress={() => show({ page: 'forget' })} />
     </>}
   </RecoveryPage>;
-  if (stage.page === 'forget') return <RecoveryPage {...common} title="Stop helping everyone?"
-    body="This deletes your helper key. Anyone who depends on this phone needs their other helper or their words."
-    primary={{ label: 'Delete my helper key', busy, onPress: () => void run(async live => { await forgetHelper(live); return { page: 'start' }; }) }} />;
+  if (stage.page === 'forget') return <RecoveryPage {...common} title={msg("Stop helping everyone?")}
+    body={msg("This deletes your helper key. Anyone who depends on this phone needs their other helper or their words.")}
+    primary={{ label: msg("Delete my helper key"), busy, onPress: () => void run(async live => { await forgetHelper(live); return { page: 'start' }; }) }} />;
   if (stage.page === 'pair' || stage.page === 'scan' || stage.page === 'restore') return (
-    <RecoveryPage {...common} title={stage.page === 'pair' ? stage.first ? 'Scan the second helper' : 'Scan the first helper'
-      : stage.page === 'scan' ? 'Scan their request' : 'Scan to restore'}
-      body={stage.page === 'pair' ? 'Ask your helper to tap Show my helper code. Scan their phone in person.'
-        : stage.page === 'restore' ? 'This will restore the test wallet key on this empty phone. Unlock to confirm.'
-        : 'Only scan the phone of someone you agreed to help. Never scan a picture sent to you.'}>
-      {busy ? <Body>Checking…</Body> : <PracticeScanner key={stage.page} onScan={raw => void run(async live => {
+    <RecoveryPage {...common} title={stage.page === 'pair' ? stage.first ? msg("Scan the second helper") : msg("Scan the first helper")
+      : stage.page === 'scan' ? msg("Scan their request") : msg("Scan to restore")}
+      body={stage.page === 'pair' ? msg("Ask your helper to tap Show my helper code. Scan their phone in person.")
+        : stage.page === 'restore' ? msg("This will restore the test wallet key on this empty phone. Unlock to confirm.")
+        : msg("Only scan the phone of someone you agreed to help. Never scan a picture sent to you.")}>
+      {busy ? <Body>{msg("Checking…")}</Body> : <PracticeScanner key={stage.page} onScan={raw => void run(async live => {
         if (stage.page === 'pair') return { page: 'compare', raw, first: stage.first, until: readInvite(raw, Date.now()).until };
         if (stage.page === 'scan') return { page: 'approve', raw, until: readRequest(raw, Date.now()).until };
         if (stage.page !== 'restore') throw new Error();
@@ -109,10 +110,10 @@ function Pilot() {
       })} />}
     </RecoveryPage>
   );
-  if (stage.page === 'compare' || stage.page === 'approve') return <RecoveryPage {...common} title="Do the codes match?"
-    body={stage.page === 'approve' ? 'You’re giving this person access to a wallet. Check who is holding the phone and compare both codes in person.'
-      : 'Check both phones. Continue only if the codes match and you trust this person.'}
-    primary={{ label: stage.page === 'approve' ? 'Approve access' : stage.first ? 'Unlock and save my card' : 'Add second helper',
+  if (stage.page === 'compare' || stage.page === 'approve') return <RecoveryPage {...common} title={msg("Do the codes match?")}
+    body={stage.page === 'approve' ? msg("You’re giving this person access to a wallet. Check who is holding the phone and compare both codes in person.")
+      : msg("Check both phones. Continue only if the codes match and you trust this person.")}
+    primary={{ label: stage.page === 'approve' ? msg("Approve access") : stage.first ? msg("Unlock and save my card") : msg("Add second helper"),
       busy, onPress: () => void run(async live => {
         if (stage.page === 'approve') return { page: 'reply', raw: await approve(stage.raw, live), until: stage.until };
         const { helper } = readInvite(stage.raw, Date.now());
@@ -127,9 +128,9 @@ function Pilot() {
       }, stage.page === 'compare' && !!stage.first) }}>
     <Body>{comparePilot(stage.raw)}</Body>
   </RecoveryPage>;
-  if (stage.page === 'choose') return <RecoveryPage {...common} title="Who is here?"
-    body={'Check the test wallet ID ' + maskKey(readPilot(stage.card).wallet) + '. Choose one helper. Keep the file on your phone.'}>
-    <Group>{([0, 1] as const).map(index => <Choice key={index} icon={Smartphone} title={index ? 'Second helper' : 'First helper'}
+  if (stage.page === 'choose') return <RecoveryPage {...common} title={msg("Who is here?")}
+    body={msg("Check the test wallet ID {maskKey}. Choose one helper. Keep the file on your phone.", { maskKey: String(maskKey(readPilot(stage.card).wallet)) })}>
+    <Group>{([0, 1] as const).map(index => <Choice key={index} icon={Smartphone} title={index ? msg("Second helper") : msg("First helper")}
       onPress={() => void run(async () => {
         const next = askHelper(stage.card, index, Date.now());
         return { page: 'ask', session: next, until: next.until };
@@ -137,16 +138,16 @@ function Pilot() {
   </RecoveryPage>;
   if (stage.page === 'ask' || stage.page === 'invite' || stage.page === 'reply') {
     const raw = stage.page === 'ask' ? stage.session.request : stage.raw;
-    return <RecoveryPage {...common} title={stage.page === 'ask' ? 'Ask your helper' : stage.page === 'invite' ? 'Your helper code' : 'Show your reply'}
-      body={stage.page === 'ask' ? 'Ask them to tap Review a request. Compare both codes before they approve.' : 'Show this in person. The code expires in five minutes.'}
-      primary={stage.page === 'ask' ? { label: 'Scan their reply', onPress: () => show({ ...stage, page: 'restore' }) } : undefined}>
-      <QR value={raw} label="Test wallet recovery code" />
+    return <RecoveryPage {...common} title={stage.page === 'ask' ? msg("Ask your helper") : stage.page === 'invite' ? msg("Your helper code") : msg("Show your reply")}
+      body={stage.page === 'ask' ? msg("Ask them to tap Review a request. Compare both codes before they approve.") : msg("Show this in person. The code expires in five minutes.")}
+      primary={stage.page === 'ask' ? { label: msg("Scan their reply"), onPress: () => show({ ...stage, page: 'restore' }) } : undefined}>
+      <QR value={raw} label={msg("Test wallet recovery code")} />
       {stage.page !== 'reply' && <Body>{comparePilot(raw)}</Body>}
-      {stage.page !== 'ask' && <Button label="Done" onPress={reset} />}
+      {stage.page !== 'ask' && <Button label={msg("Done")} onPress={reset} />}
     </RecoveryPage>;
   }
-  return <RecoveryPage title={stage.page === 'done' ? 'Test wallet restored' : 'Test card saved'} art={<RecoveryArt scene="ready" />}
-    body={stage.page === 'done' ? 'Your old phone can still open this wallet. Open your separate identity file to add your records.'
-      : 'Store it away from your helpers. Try it on an empty test phone. Keep your 24 words safe.'}
-    primary={{ label: 'Done', onPress: stage.page === 'done' ? () => { if (router.canDismiss()) router.dismissAll(); router.replace('/recovery-progress'); } : reset }} />;
+  return <RecoveryPage title={stage.page === 'done' ? msg("Test wallet restored") : msg("Test card saved")} art={<RecoveryArt scene="ready" />}
+    body={stage.page === 'done' ? msg("Your old phone can still open this wallet. Open your separate identity file to add your records.")
+      : msg("Store it away from your helpers. Try it on an empty test phone. Keep your 24 words safe.")}
+    primary={{ label: msg("Done"), onPress: stage.page === 'done' ? () => { if (router.canDismiss()) router.dismissAll(); router.replace('/recovery-progress'); } : reset }} />;
 }

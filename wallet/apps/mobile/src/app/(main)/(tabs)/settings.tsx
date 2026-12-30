@@ -1,3 +1,4 @@
+import { msg } from '../../../i18n/format';
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -5,13 +6,13 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { InfoButton } from '@/components/InfoButton';
 import { costInfo } from '@/flow/setupCopy';
 import { Group } from '@/components/Group';
-import { Page } from '@/components/Page';
+import { Refreshed, TabPage, useDelayedLoading } from '@/components/TabPage';
 import { Details } from '@/components/Section';
 import { DeleteWalletSheet } from '@/settings/DeleteWalletSheet';
 import { copiedToast } from '@/components/Toast';
-import { Segmented, Title } from '@/components/ui';
+import { Segmented } from '@/components/ui';
 import { haptic } from '@/platform/haptics';
-import { BadgeCheck, ChevronRight, Copy, ImageOff, KeyRound, LifeBuoy, Moon, PlayCircle, RotateCcw, ShieldQuestion, Trash2, type ShieldCheck } from '@/components/icons';
+import { BadgeCheck, ChevronRight, Copy, ImageOff, KeyRound, Timer, LifeBuoy, Moon, PlayCircle, RotateCcw, ShieldQuestion, Trash2, type ShieldCheck } from '@/components/icons';
 import { cardStatus } from '@/components/home/IdentityCard';
 import { useDiscreet } from '@/identity/discreet';
 import { loadPhotoChoice, savePhotoChoice, turnPhotoOff, type PhotoChoice } from '@/identity/photoChoice';
@@ -32,10 +33,9 @@ import { APPEARANCES, PHOTO_OFF_COPY, PHOTO_ON_COPY, maskKey, settingsFooter, ty
  * sharing) are left out rather than shown dead.
  */
 export default function SettingsScreen() {
-  // Bumped after the photo is removed, so the card here updates without leaving the screen.
-  const [photoRemoved, setPhotoRemoved] = useState(0);
   const hidden = useDiscreet();
-  const listing = useHeldCertificates(photoRemoved);
+  const listing = useHeldCertificates(0, { includePhoto: false });
+  const loading = useDelayedLoading(listing === null && !hidden);
   const held = listing && listing !== 'failed' ? listing.cards : null;
   // Whether the photo is read and kept for the card (asked before the first chip read).
   const [photoChoice, setPhotoChoice] = useState<PhotoChoice | null>(null);
@@ -100,18 +100,15 @@ export default function SettingsScreen() {
   const togglePhoto = () =>
     photoChoice === 'keep'
       ? Alert.alert(PHOTO_OFF_COPY.title, PHOTO_OFF_COPY.body, [
-          { text: 'Cancel', style: 'cancel' },
+          { text: msg("Cancel"), style: 'cancel' },
           {
-            text: 'Turn off',
+            text: msg("Turn off"),
             style: 'destructive',
             onPress: () => {
               // The photo goes first; Off is recorded only once it is gone, so a failure leaves On to try again.
               turnPhotoOff().then(
-                () => {
-                  setPhotoChoice('skip');
-                  setPhotoRemoved((n) => n + 1);
-                },
-                (e: unknown) => Alert.alert('Passport photo', e instanceof Error ? e.message : "The photo couldn't be removed.")
+                () => setPhotoChoice('skip'),
+                (e: unknown) => Alert.alert(msg("Passport photo"), e instanceof Error ? e.message : msg("The photo couldn't be removed."))
               );
             },
           },
@@ -122,20 +119,29 @@ export default function SettingsScreen() {
         });
 
   return (
-    <Page edges={['top']} contentContainerClassName="gap-8 px-5 pb-14 pt-4">
-        <Title>Settings</Title>
-
-        {/* who: an open header, not another card */}
-        <View className="flex-row items-center gap-4 px-1">
+    <TabPage tab="settings" title={msg("Settings")}>
+        {listing === null && !hidden ? (
+          <View className="min-h-14 justify-center px-1">
+            {loading && <Refreshed>
+              <View accessibilityLabel={msg("Loading your cards")} className="flex-row items-center gap-4">
+                <View className="size-14 rounded-full bg-secondary" />
+                <View className="gap-2">
+                  <View className="h-4 w-32 rounded-md bg-secondary" />
+                  <View className="h-3 w-24 rounded-md bg-secondary" />
+                </View>
+              </View>
+            </Refreshed>}
+          </View>
+        ) : <Refreshed className="min-h-14 flex-row items-center gap-4 px-1">
           <View className="size-14 items-center justify-center rounded-full bg-secondary">
             <Text textBreakStrategy="balanced" className="font-heading text-headline font-semibold text-foreground">{hidden ? '••' : current?.card.initials ?? '?'}</Text>
           </View>
           <View className="min-w-0 flex-1">
             <Text className="text-headline font-semibold text-foreground" numberOfLines={1}>
-              {hidden ? 'Details hidden' : current?.card.name ?? (!listing ? 'Checking cards…' : listing === 'failed' || (listing && listing.unreadable.length) ? 'Cards need a check' : 'No passport yet')}
+              {hidden ? msg("Details hidden") : current?.card.name ?? (listing === 'failed' || (listing && listing.unreadable.length) ? msg("Cards need a check") : msg("No passport yet"))}
             </Text>
             <Text className="text-footnote text-muted-foreground" numberOfLines={current !== null ? 1 : 2}>
-              {hidden ? 'Change this in Privacy' : current !== null ? current.card.document : 'View your cards in Identity.'}
+              {hidden ? msg("Change this in Privacy") : current !== null ? current.card.document : msg("View your cards in Identity.")}
             </Text>
           </View>
           {current !== null ? (
@@ -145,31 +151,32 @@ export default function SettingsScreen() {
           ) : (
             held !== null && (
               <Pressable accessibilityRole="button" onPress={() => router.navigate('/')} hitSlop={8} className="rounded-full bg-bolt/10 px-3.5 py-1.5 active:bg-bolt/20">
-                <Text className="text-footnote font-semibold text-bolt">Identity</Text>
+                <Text className="text-footnote font-semibold text-bolt">{msg("Identity")}</Text>
               </Pressable>
             )
           )}
-        </View>
+        </Refreshed>}
 
-        <Group title="Backup and restore">
-          <Row icon={LifeBuoy} title="Recovery" onPress={() => router.push('/recovery-progress')} />
-          <Row icon={RotateCcw} title="Restore a wallet" onPress={() => router.push('/(onboarding)/recover')} />
+        <Group title={msg("Cards and recovery")}>
+          <Row icon={Timer} title={msg("Card reminders")} onPress={() => router.push('/renewals')} />
+          <Row icon={LifeBuoy} title={msg("Recovery")} onPress={() => router.push('/recovery-progress')} />
+          <Row icon={RotateCcw} title={msg("Restore a wallet")} onPress={() => router.push('/(onboarding)/recover')} />
         </Group>
 
-        <Group title="Privacy" footer={policy === 'degraded' ? DEGRADED_COPY : undefined}>
-          <Row icon={ShieldQuestion} title="Privacy and sharing" onPress={() => router.push('/privacy')} />
-          <Row icon={LifeBuoy} title="Help centre" onPress={() => router.push('/help')} />
+        <Group title={msg("Privacy")} footer={policy === 'degraded' ? DEGRADED_COPY : undefined}>
+          <Row icon={ShieldQuestion} title={msg("Privacy and sharing")} onPress={() => router.push('/privacy')} />
+          <Row icon={LifeBuoy} title={msg("Help centre")} onPress={() => router.push('/help')} />
           <Row
             icon={ImageOff}
-            title="Passport photo"
+            title={msg("Passport photo")}
             onPress={togglePhoto}
-            value={<Text textBreakStrategy="balanced" className="text-footnote text-muted-foreground">{photoChoice === 'keep' ? 'On' : 'Off'}</Text>}
+            value={<Text textBreakStrategy="balanced" className="text-footnote text-muted-foreground">{photoChoice === 'keep' ? msg("On") : msg("Off")}</Text>}
           />
           <Row
             icon={KeyRound}
-            title="Identity key"
+            title={msg("Identity key")}
             onPress={() => hidden ? router.push('/privacy') : setShowKey((v) => !v)}
-            value={<Text className="text-caption text-muted-foreground">{hidden ? 'Hidden' : identityKey === null ? '…' : maskKey(identityKey)}</Text>}
+            value={<Text className="text-caption text-muted-foreground">{hidden ? msg("Hidden") : identityKey === null ? '…' : maskKey(identityKey)}</Text>}
           />
           {!hidden && showKey && identityKey !== null && (
             // Never truncated once shown: a key you cannot read in full is a key you cannot check.
@@ -179,11 +186,11 @@ export default function SettingsScreen() {
               </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={copied ? 'Key copied' : 'Copy the key'}
+                accessibilityLabel={copied ? msg("Key copied") : msg("Copy the key")}
                 onPress={async () => {
                   await Clipboard.setStringAsync(identityKey);
                   void haptic.tap();
-                  copiedToast('Identity key copied');
+                  copiedToast(msg("Identity key copied"));
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1500);
                 }}
@@ -195,11 +202,11 @@ export default function SettingsScreen() {
           )}
         </Group>
 
-        <Group title="App">
+        <Group title={msg("App")}>
           <View className="gap-3.5 px-4 py-3.5">
             <View className="flex-row items-center gap-4">
               <RowIcon icon={Moon} />
-              <Text textBreakStrategy="balanced" className="flex-1 text-body font-medium text-foreground">Appearance</Text>
+              <Text textBreakStrategy="balanced" className="flex-1 text-body font-medium text-foreground">{msg("Appearance")}</Text>
             </View>
             <Segmented
               options={APPEARANCES}
@@ -210,15 +217,15 @@ export default function SettingsScreen() {
               }}
             />
           </View>
-          <Row icon={PlayCircle} title="Replay the introduction" onPress={() => router.push('/intro')} />
+          <Row icon={PlayCircle} title={msg("Replay the introduction")} onPress={() => router.push('/intro')} />
         </Group>
 
         {/* Testing and dev phase only: who issues the passport certificate. */}
-        <Details icon={ShieldQuestion} title="Testing and issuer settings">
+        <Details icon={ShieldQuestion} title={msg("Testing and issuer settings")}>
           <Group>
             <Row
               icon={ShieldQuestion}
-              title="Certifier"
+              title={msg("Certifier")}
               onPress={() => router.push('/certifier')}
               value={
                 <Text className="max-w-[45%] text-footnote text-muted-foreground" numberOfLines={1}>
@@ -229,39 +236,39 @@ export default function SettingsScreen() {
             <View className="gap-3.5 px-4 py-3.5">
               <View className="flex-row items-center gap-4">
                 <RowIcon icon={BadgeCheck} />
-                <Text textBreakStrategy="balanced" className="flex-1 text-body font-medium text-foreground">Certificate issuer</Text>
+                <Text textBreakStrategy="balanced" className="flex-1 text-body font-medium text-foreground">{msg("Certificate issuer")}</Text>
                 {toggle.hint !== null && (
-                  <Pressable accessibilityRole="button" accessibilityLabel="Why is this locked?" onPress={() => Alert.alert('Certificate issuer', toggle.hint ?? '')} hitSlop={8}>
-                    <Text textBreakStrategy="balanced" className="text-footnote font-semibold text-bolt">Why?</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel={msg("Why is this locked?")} onPress={() => Alert.alert(msg("Certificate issuer"), toggle.hint ?? '')} hitSlop={8}>
+                    <Text textBreakStrategy="balanced" className="text-footnote font-semibold text-bolt">{msg("Why?")}</Text>
                   </Pressable>
                 )}
               </View>
               <Segmented
                 options={[
-                  { value: 'self', label: 'Self-signed' },
-                  { value: 'certifier', label: 'Certifier' },
+                  { value: 'self', label: msg("Self-signed") },
+                  { value: 'certifier', label: msg("Certifier") },
                 ]}
                 value={shownIssuer}
                 disabled={!toggle.enabled}
                 onChange={(v) => {
                   if (!toggle.enabled) {
-                    Alert.alert('Certificate issuer', toggle.hint ?? '');
+                    Alert.alert(msg("Certificate issuer"), toggle.hint ?? '');
                     return;
                   }
                   setIssuer(v);
                   void saveIssuerMode(v);
                 }}
               />
-              {shownIssuer === 'certifier' && <InfoButton showTitle title="Who pays for my digital ID?" body={costInfo.body} />}
+              {shownIssuer === 'certifier' && <InfoButton showTitle title={msg("Who pays for my digital ID?")} body={costInfo.body} />}
             </View>
           </Group>
         </Details>
-        <Group title="Wallet on this phone" footer={settingsFooter()}>
-          <Row icon={Trash2} title="Delete wallet from this phone" destructive onPress={() => setConfirming(true)} />
+        <Group title={msg("Wallet on this phone")} footer={settingsFooter()}>
+          <Row icon={Trash2} title={msg("Delete wallet from this phone")} destructive onPress={() => setConfirming(true)} />
         </Group>
 
       {confirming && <DeleteWalletSheet onClose={() => setConfirming(false)} />}
-    </Page>
+    </TabPage>
   );
 }
 

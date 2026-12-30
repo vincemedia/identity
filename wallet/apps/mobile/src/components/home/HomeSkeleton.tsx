@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { View } from 'react-native';
 import Animated, { css } from 'react-native-reanimated';
 import { useStill } from '../welcome/motion';
@@ -16,7 +17,7 @@ export function HomeSkeleton() {
   const still = useStill();
   return (
     <Animated.View
-      accessibilityLabel="Loading your wallet"
+      accessibilityLabel={msg("Loading your wallet")}
       style={[
         { gap: 24 },
         still ? undefined : { animationName: PULSE, animationDuration: 1400, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' },

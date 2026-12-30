@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { isIdentityKey } from './certifierChoice';
 
 /**
@@ -28,14 +29,14 @@ export function issuerToggle(configured: boolean, health: Health): { enabled: bo
   if (!configured) {
     return {
       enabled: false,
-      hint: 'No certifier is set, so certificates are self-signed. To use one you run, set it under Certifier.',
+      hint: msg("No certifier is set, so certificates are self-signed. To use one you run, set it under Certifier."),
     };
   }
   if (health === 'up') return { enabled: true, hint: null };
   if (health === 'down') {
-    return { enabled: false, hint: "The certifier didn't respond, so certificates stay self-signed. Check it's running, or change it under Certifier." };
+    return { enabled: false, hint: msg("The certifier didn't respond, so certificates stay self-signed. Check it's running, or change it under Certifier.") };
   }
-  return { enabled: false, hint: 'Checking whether the certifier is reachable…' };
+  return { enabled: false, hint: msg("Checking whether the certifier is reachable…") };
 }
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;

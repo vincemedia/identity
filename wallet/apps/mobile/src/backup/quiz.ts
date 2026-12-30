@@ -1,13 +1,11 @@
 import { Mnemonic } from '@bsv/sdk';
 import { pickConfirmationIndices } from 'identity-core';
 
-/*
- * The backup check: three questions, each "which is word #n?" with the right word and two
- * decoys from the BIP-39 list, in random order. Picking is easier than typing on a phone and
- * still proves the words were written down: a guess passes one question in three, all three in
- * twenty-seven. Decoys never come from the phrase itself, so no choice is right for another
- * position.
- */
+// A spot check, never proof that every word was recorded. Retain the requested
+// positions on retries, even when the user has to review more than one group.
+export const GROUP_SIZE = 6;
+export const GROUPS = 4;
+export const range = (page: number) => (page * GROUP_SIZE + 1) + '–' + ((page + 1) * GROUP_SIZE);
 
 export type Question = { index: number; choices: [string, string, string]; answer: string };
 
@@ -26,17 +24,25 @@ function shuffle<T>(items: T[], rand: () => number): T[] {
   return a;
 }
 
-export function buildQuiz(words: readonly string[], rand: () => number = Math.random, list: readonly string[] = wordlist()): Question[] {
+export function buildQuiz(
+  words: readonly string[],
+  { rand = Math.random, list = wordlist(), positions = pickConfirmationIndices(rand) }: {
+    rand?: () => number; list?: readonly string[]; positions?: number[];
+  } = {},
+): Question[] {
+  if (words.length !== GROUPS * GROUP_SIZE || positions.length !== GROUPS ||
+    positions.some((i, group) => !Number.isInteger(i) || Math.floor(i / GROUP_SIZE) !== group)) {
+    throw new Error('Invalid recovery check');
+  }
   const inPhrase = new Set(words);
-  return pickConfirmationIndices(rand).map((index) => {
-    const answer = words[index] as string;
-    const decoys: string[] = [];
-    // Bounded: the list has 2048 words and the phrase at most 24, so this ends quickly.
-    for (let tries = 0; decoys.length < 2 && tries < 1000; tries++) {
-      const w = list[Math.floor(rand() * list.length) % list.length] as string;
-      if (!inPhrase.has(w) && !decoys.includes(w)) decoys.push(w);
-    }
-    return { index, answer, choices: shuffle([answer, ...decoys], rand) as [string, string, string] };
+  const decoys = list.filter(w => !inPhrase.has(w));
+  if (decoys.length < 2) throw new Error('Missing word choices');
+  return positions.map(index => {
+    const answer = words[index]!;
+    const first = Math.min(decoys.length - 1, Math.floor(rand() * decoys.length));
+    const second = Math.min(decoys.length - 2, Math.floor(rand() * (decoys.length - 1)));
+    const choices = [answer, decoys[first]!, decoys[second >= first ? second + 1 : second]!];
+    return { index, answer, choices: shuffle(choices, rand) as Question['choices'] };
   });
 }
 

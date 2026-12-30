@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Platform } from 'react-native';
@@ -54,7 +55,7 @@ export default function CreateWallet() {
     );
   }, [start]);
 
-  const restore = { label: 'I already have a wallet', onPress: () => router.push('/(onboarding)/recover') };
+  const restore = { label: msg("I already have a wallet"), onPress: () => router.push('/(onboarding)/recover') };
 
   if (typeof state === 'object') return (
     <CreateWalletError issue={state} retry={() => void start()} onRestore={restore.onPress} />
@@ -70,12 +71,12 @@ export default function CreateWallet() {
   return (
     <OnboardingStep
       icon={KeyRound}
-      title="Create your wallet"
-      body="Assert keeps a private wallet on this phone. It holds the keys for your digital identity."
-      primary={{ label: 'Continue', onPress: () => void start(state === 'degraded') }}
+      title={msg("Create your wallet")}
+      body={msg("Assert keeps a private wallet on this phone. It holds the keys for your digital identity.")}
+      primary={{ label: msg("Continue"), onPress: () => void start(state === 'degraded') }}
       secondary={{ ...restore, tone: 'quiet' }}
     >
-      <StatusCard status="warning" title="Protected by your screen lock only" text={DEGRADED_COPY} />
+      <StatusCard status="warning" title={msg("Protected by your screen lock only")} text={DEGRADED_COPY} />
     </OnboardingStep>
   );
 }
@@ -99,13 +100,13 @@ function CreateWalletError({ issue, retry, onRestore }: {
     <WalletAccessPage
       scene="setup"
       onBack={() => router.canGoBack() ? router.back() : review()}
-      title={settings === 'opened' ? 'Finish wallet setup' : issue.title}
-      body={settings === 'unavailable' ? 'Open Settings and search for “Screen lock”. Set one up, then try again here.'
-        : settings === 'opened' ? 'Once your screen lock is set, try again to finish setup.' : issue.body}
-      primary={showSettings ? { label: 'Open settings', onPress: openSettings } : { label: 'Try again', onPress: retry }}
-      secondary={{ label: 'Restore wallet', onPress: onRestore }}
+      title={settings === 'opened' ? msg("Finish wallet setup") : issue.title}
+      body={settings === 'unavailable' ? msg("Open Settings and search for “Screen lock”. Set one up, then try again here.")
+        : settings === 'opened' ? msg("Once your screen lock is set, try again to finish setup.") : issue.body}
+      primary={showSettings ? { label: msg("Open settings"), onPress: openSettings } : { label: msg("Try again"), onPress: retry }}
+      secondary={{ label: msg("Restore wallet"), onPress: onRestore }}
     >
-      <InfoButton {...issue.help} showTitle action={{ label: 'Review setup options', onPress: review }} />
+      <InfoButton {...issue.help} showTitle action={{ label: msg("Review setup options"), onPress: review }} />
     </WalletAccessPage>
   );
 }

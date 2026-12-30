@@ -1,4 +1,5 @@
 import '@/platform/polyfills';
+import { msg } from '../i18n/format';
 import '../../global.css';
 import { useFonts } from 'expo-font';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
@@ -45,12 +46,10 @@ export default function RootLayout() {
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
     <View className="flex-1 items-center justify-center gap-3 bg-background px-8">
-      <Text textBreakStrategy="balanced" accessibilityRole="header" className="text-center font-heading text-display text-foreground">
-        Something went wrong
-      </Text>
-      <Text textBreakStrategy="balanced" className="text-center text-body text-muted-foreground">Your wallet and certificates are safe on this phone. Try again, or close and reopen Assert.</Text>
+      <Text textBreakStrategy="balanced" accessibilityRole="header" className="text-center font-heading text-display text-foreground">{msg("Something went wrong")}</Text>
+      <Text textBreakStrategy="balanced" className="text-center text-body text-muted-foreground">{msg("Your wallet and certificates are safe on this phone. Try again, or close and reopen Assert.")}</Text>
       <Pressable accessibilityRole="button" onPress={() => void retry()} className="mt-3 h-[52px] w-full items-center justify-center rounded-full bg-bolt active:opacity-90">
-        <Text textBreakStrategy="balanced" className="text-body font-semibold text-bolt-foreground">Try again</Text>
+        <Text textBreakStrategy="balanced" className="text-body font-semibold text-bolt-foreground">{msg("Try again")}</Text>
       </Pressable>
     </View>
   );

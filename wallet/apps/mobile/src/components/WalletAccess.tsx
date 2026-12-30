@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import type { ReactNode } from 'react';
 import { StatusBar, Text, View, useColorScheme, useWindowDimensions } from 'react-native';
 import { KeyRound } from './icons';
@@ -53,7 +54,7 @@ export function WalletAccessPage({ scene, onBack, title, body, primary, secondar
       footer={scene === 'creating' ? (
         <View className="flex-row items-center justify-center gap-2 py-3">
           <KeyRound size={16} className="text-muted-foreground" />
-          <Text className="shrink text-center text-footnote text-muted-foreground">Your wallet key is created on this phone.</Text>
+          <Text className="shrink text-center text-footnote text-muted-foreground">{msg("Your wallet key is created on this phone.")}</Text>
         </View>
       ) : (
         <View className="w-full max-w-[420px] gap-1 self-center pt-3">
@@ -94,8 +95,8 @@ export function SettingUpWalletScreen() {
   return (
     <WalletAccessPage
       scene="creating"
-      title="Setting up your wallet"
-      body="Your phone may ask you to unlock it more than once."
+      title={msg("Setting up your wallet")}
+      body={msg("Your phone may ask you to unlock it more than once.")}
     >
       <SetupActivity />
     </WalletAccessPage>
@@ -111,11 +112,11 @@ export function UnlockScreen({ busy, message, onUnlock, onHelp }: {
   return (
     <WalletAccessPage
       scene="unlock"
-      title="Unlock your wallet"
-      body={message ?? 'Use your screen lock to continue.'}
+      title={msg("Unlock your wallet")}
+      body={message ?? msg("Use your screen lock to continue.")}
       busy={busy}
-      primary={{ label: message ? 'Try again' : 'Unlock', onPress: onUnlock }}
-      secondary={{ label: 'Can’t unlock?', onPress: onHelp }}
+      primary={{ label: message ? msg("Try again") : msg("Unlock"), onPress: onUnlock }}
+      secondary={{ label: msg("Can’t unlock?"), onPress: onHelp }}
     />
   );
 }
@@ -132,18 +133,18 @@ export function SetupPausedScreen({ onCheck, retryOnly, secondary, busy, inTab, 
   return (
     <WalletAccessPage
       scene="paused"
-      title={busy ? 'Checking your wallet' : 'Setup paused'}
-      body={busy ? 'Keep Assert open. Unlock your phone if asked.'
-        : retryOnly ? 'If this keeps happening, close and reopen Assert. Keep the app installed.'
-        : 'We’ll check which wallet is ready on this phone. Keep Assert installed.'}
+      title={busy ? msg("Checking your wallet") : msg("Setup paused")}
+      body={busy ? msg("Keep Assert open. Unlock your phone if asked.")
+        : retryOnly ? msg("If this keeps happening, close and reopen Assert. Keep the app installed.")
+        : msg("We’ll check which wallet is ready on this phone. Keep Assert installed.")}
       busy={busy}
       inTab={inTab}
-      primary={{ label: retryOnly ? 'Try again' : 'Check saved wallet', onPress: onCheck }}
+      primary={{ label: retryOnly ? msg("Try again") : msg("Check saved wallet"), onPress: onCheck }}
       secondary={secondary}
     >
       {!busy && (
-        <InfoButton showTitle title="Why keep Assert installed?"
-          body="Removing Assert could erase your only wallet key. If you saved your 24 words, keep them private. You can use them to restore your key on another trusted phone." />
+        <InfoButton showTitle title={msg("Why keep Assert installed?")}
+          body={msg("Removing Assert could erase your only wallet key. If you saved your 24 words, keep them private. You can use them to restore your key on another trusted phone.")} />
       )}
       {children}
     </WalletAccessPage>
@@ -159,14 +160,12 @@ export function ReviewSetupScreen({ busy, message, onKeep, onDiscard }: {
   return (
     <WalletAccessPage
       scene="paused"
-      title="Discard this setup?"
-      body="This removes the unfinished wallet key from this phone. Any previous wallet and its records stay here."
-      primary={{ label: 'Keep setup', disabled: busy, onPress: onKeep }}
-      secondary={{ label: 'Discard unfinished setup', tone: 'destructive', disabled: busy, onPress: onDiscard }}
+      title={msg("Discard this setup?")}
+      body={msg("This removes the unfinished wallet key from this phone. Any previous wallet and its records stay here.")}
+      primary={{ label: msg("Keep setup"), disabled: busy, onPress: onKeep }}
+      secondary={{ label: msg("Discard unfinished setup"), tone: 'destructive', disabled: busy, onPress: onDiscard }}
     >
-      <Text textBreakStrategy="balanced" className="text-center text-footnote text-muted-foreground">
-        Assert sets aside any unused encrypted setup file. Keep your written backup.
-      </Text>
+      <Text textBreakStrategy="balanced" className="text-center text-footnote text-muted-foreground">{msg("Assert sets aside any unused encrypted setup file. Keep your written backup.")}</Text>
       {message && <Text accessibilityLiveRegion="polite" className="text-center text-body text-destructive">{message}</Text>}
     </WalletAccessPage>
   );

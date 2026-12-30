@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/format';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
@@ -36,7 +37,7 @@ export function WelcomeFlow({ onFinish, onRestore }: { onFinish: () => void; onR
           {slide === 0 ? <AssertLogo /> : <BackButton onPress={previous} />}
           {onRestore && !last && (
             <Pressable accessibilityRole="button" onPress={onRestore} className="min-h-[44px] shrink justify-center rounded-full px-2 active:bg-secondary">
-              <Text className="text-center text-callout font-semibold text-bolt">Restore or help</Text>
+              <Text className="text-center text-callout font-semibold text-bolt">{msg("Restore or help")}</Text>
             </Pressable>
           )}
         </View>
@@ -48,7 +49,7 @@ export function WelcomeFlow({ onFinish, onRestore }: { onFinish: () => void; onR
               <Pressable
                 key={s.key}
                 accessibilityRole="button"
-                accessibilityLabel={`Screen ${i + 1} of ${SLIDES.length}, ${s.title}`}
+                accessibilityLabel={msg("Screen {value1} of {value2}, {value3}", { value1: String(i + 1), value2: String(SLIDES.length), value3: String(s.title) })}
                 accessibilityState={{ selected: i === slide }}
                 onPress={() => { void haptic.select(); setSlide(i); }}
                 className="h-[44px] w-[44px] items-center justify-center"
@@ -62,12 +63,12 @@ export function WelcomeFlow({ onFinish, onRestore }: { onFinish: () => void; onR
               </Pressable>
             ))}
           </View>
-          <Button size="lg" label={last ? (onRestore ? 'Create my wallet' : 'Done') : 'Continue'}
+          <Button size="lg" label={last ? (onRestore ? msg("Create my wallet") : msg("Done")) : msg("Continue")}
             onPress={last ? onFinish : () => setSlide(slide + 1)} />
           {last && onRestore
-            ? <TextButton tone="quiet" label="Restore my wallet" onPress={onRestore} />
+            ? <TextButton tone="quiet" label={msg("Restore my wallet")} onPress={onRestore} />
             : last ? <View className="h-11" />
-              : <TextButton tone="quiet" label={onRestore ? 'Skip to wallet setup' : 'Close introduction'} onPress={onFinish} />}
+              : <TextButton tone="quiet" label={onRestore ? msg("Skip to wallet setup") : msg("Close introduction")} onPress={onFinish} />}
         </View>
       }
     >

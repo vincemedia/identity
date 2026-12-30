@@ -1,3 +1,4 @@
+import { msg } from '../i18n/format';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
@@ -19,9 +20,7 @@ export function OfflineBar() {
       <Animated.View entering={still ? undefined : FadeIn} exiting={still ? undefined : FadeOut}>
         <View accessibilityRole="alert" className="flex-row items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5">
           <TriangleAlert className="text-background" size={13} />
-          <Text maxFontSizeMultiplier={1.3} className="text-caption font-medium text-background">
-            No internet connection
-          </Text>
+          <Text maxFontSizeMultiplier={1.3} className="text-caption font-medium text-background">{msg("No internet connection")}</Text>
         </View>
       </Animated.View>
     </View>
