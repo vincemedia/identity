@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+mkdir -p work output
+python3 plates.py
+clang++ -O3 -std=c++17 -fobjc-arc -framework Foundation -framework Metal -framework CoreGraphics -framework ImageIO render.mm -o work/render

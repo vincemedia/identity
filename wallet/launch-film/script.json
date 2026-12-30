@@ -1,0 +1,67 @@
+[
+  {
+    "start": 0.18,
+    "end": 3.35,
+    "text": "My passport tells you a lot about me."
+  },
+  {
+    "start": 4.12,
+    "end": 7.36,
+    "text": "What if you only need one answer?"
+  },
+  {
+    "start": 8.18,
+    "end": 9.78,
+    "text": "Is my card active?"
+  },
+  {
+    "start": 10.23,
+    "end": 13.69,
+    "text": "With Assert, I scan your request."
+  },
+  {
+    "start": 14.12,
+    "end": 16.58,
+    "text": "We check that the codes match."
+  },
+  {
+    "start": 17.04,
+    "end": 20.98,
+    "text": "I can see what you’ll get, and what the issuer sees."
+  },
+  {
+    "start": 22,
+    "end": 23.71,
+    "text": "And then…"
+  },
+  {
+    "start": 24.16,
+    "end": 25.32,
+    "text": "I decide."
+  },
+  {
+    "start": 26.28,
+    "end": 29.52,
+    "text": "You get the answer from the issuer."
+  },
+  {
+    "start": 30.13,
+    "end": 33.85,
+    "text": "My name, my number, even that photo?"
+  },
+  {
+    "start": 34,
+    "end": 35.28,
+    "text": "They stay with me."
+  },
+  {
+    "start": 36,
+    "end": 36.98,
+    "text": "Assert."
+  },
+  {
+    "start": 37.36,
+    "end": 39.46,
+    "text": "Your identity. Your call."
+  }
+]
